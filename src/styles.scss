@@ -1,1 +1,115 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================================================
+   WAYRA 2.0 - SENAMHI
+   ESTILOS GLOBALES
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   1. CONFIGURACION GENERAL
+   ========================================================= */
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+
+  background: #07111f;
+  color: #ffffff;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  color-scheme: dark;
+}
+
+
+/* =========================================================
+   2. CONTENEDOR PRINCIPAL ANGULAR
+   ========================================================= */
+
+app-root {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   3. VISUALIZADOR THREE.JS / WEBGL
+   ========================================================= */
+
+canvas {
+  display: block;
+
+  margin: 0;
+  padding: 0;
+
+  outline: none;
+
+  touch-action: none;
+}
+
+
+/* =========================================================
+   4. CONTROLES DE INTERFAZ
+   ========================================================= */
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* =========================================================
+   5. BARRAS DE DESPLAZAMIENTO
+   ========================================================= */
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #659d92;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #83d39b;
+}
+
+
+/* =========================================================
+   6. SELECCION DE TEXTO
+   ========================================================= */
+
+::selection {
+  background: #218e7e;
+  color: #ffffff;
+}

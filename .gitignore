@@ -42,3 +42,28 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# WAYRA - Datos originales
+/public/data/*/*.mme.json
+
+# Archivos temporales
+/public/data/*/binary_tmp/
+/public/data/*/binary_backup/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Angular
+/node_modules/
+/dist/
+/.angular/
+
+# PyCharm
+.idea/
+
+# Credenciales
+.env
+.env.*
+

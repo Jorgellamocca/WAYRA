@@ -1,0 +1,813 @@
+/* =========================================================
+   WAYRA 2.0 - SENAMHI
+   INTERFAZ GRAFICA
+   ========================================================= */
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================================
+   1. CONTENEDOR PRINCIPAL
+   ========================================================= */
+
+.wayra {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #07111f;
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   2. VISUALIZADOR THREE.JS
+   ========================================================= */
+
+.viewer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #07111f;
+  touch-action: none;
+}
+
+
+/* =========================================================
+   3. PANEL LATERAL
+   ========================================================= */
+
+.panel {
+  position: absolute;
+
+  top: 10px;
+  left: 10px;
+  bottom: 10px;
+
+  width: 255px;
+
+  z-index: 20;
+
+  padding: 15px 12px;
+
+  background: linear-gradient(
+    155deg,
+    rgba(15, 49, 69, 0.97) 0%,
+    rgba(15, 79, 85, 0.97) 55%,
+    rgba(22, 105, 62, 0.97) 100%
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+
+  border-radius: 15px;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.30);
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #659d92 transparent;
+}
+
+
+/* =========================================================
+   4. ENCABEZADO
+   ========================================================= */
+
+.brand {
+  padding: 2px 0 12px;
+}
+
+.institution {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: #a9df8e;
+}
+
+.brand h1 {
+  margin: 7px 0 5px;
+
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+
+  color: #ffffff;
+}
+
+.subtitle {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #d1e8e7;
+}
+
+
+/* =========================================================
+   5. SECCIONES DEL PANEL
+   ========================================================= */
+
+.panel section {
+  padding: 11px 0;
+
+  border-top: 1px solid
+    rgba(255, 255, 255, 0.14);
+}
+
+.panel h3 {
+  margin: 0 0 8px;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+
+  color: #d8f0e8;
+}
+
+.panel h3.subheading {
+  margin-top: 12px;
+}
+
+
+/* =========================================================
+   6. DISTRIBUCION DE BOTONES
+   ========================================================= */
+
+.buttons {
+  display: grid;
+  gap: 5px;
+}
+
+.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+
+/* =========================================================
+   7. ESTILO GENERAL DE BOTONES
+   ========================================================= */
+
+button {
+  font-family: inherit;
+
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.13);
+
+  background: rgba(255, 255, 255, 0.10);
+
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.panel button {
+  min-height: 31px;
+
+  padding: 7px 4px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  line-height: 1.2;
+}
+
+button:hover {
+  background: rgba(255, 255, 255, 0.21);
+}
+
+button.active {
+  background: #218e7e;
+
+  border-color: #69c5ac;
+
+  color: #ffffff;
+}
+
+button:focus-visible {
+  outline: 2px solid #a9df8e;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   8. MODELOS Y VARIABLES METEOROLOGICAS
+   ========================================================= */
+
+.variables button {
+  min-height: 36px;
+
+  font-size: 10.5px;
+
+  overflow-wrap: anywhere;
+
+  text-align: center;
+}
+
+.cols-4 button {
+  min-height: 28px;
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   9. NIVEL DE PRESION
+   ========================================================= */
+
+.surface-label {
+  padding: 8px;
+
+  border-radius: 6px;
+
+  background: rgba(255, 255, 255, 0.10);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  color: #d8f0e8;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  text-align: center;
+}
+
+.small-note {
+  margin-top: 7px;
+
+  font-size: 10px;
+  line-height: 1.5;
+
+  color: #b9d7dc;
+}
+
+
+/* =========================================================
+   10. MESES DE PRONOSTICO
+   ========================================================= */
+
+.forecast-months button {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 3px;
+
+  min-height: 43px;
+}
+
+.month-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.month-lead {
+  font-size: 9px;
+  font-weight: 400;
+  color: #b9d7dc;
+}
+
+.forecast-months button.active {
+  background: #218e7e;
+}
+
+.forecast-months button.active .month-lead {
+  color: #e0f5ed;
+}
+
+.play-button {
+  width: 100%;
+  margin-top: 7px;
+}
+
+
+/* =========================================================
+   11. CHECKBOXES
+   ========================================================= */
+
+.check-row {
+  display: flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  min-height: 25px;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  color: #e1f1eb;
+
+  cursor: pointer;
+}
+
+.check-row input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+
+  margin: 0;
+
+  accent-color: #78c98a;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   12. CONFIGURACION AVANZADA
+   ========================================================= */
+
+details {
+  width: 100%;
+}
+
+summary {
+  font-size: 11px;
+  font-weight: 600;
+
+  color: #e0f2ed;
+
+  cursor: pointer;
+
+  padding: 3px 0;
+}
+
+.advanced {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+
+  margin-top: 10px;
+  padding: 9px;
+
+  border-radius: 7px;
+
+  background: rgba(0, 0, 0, 0.13);
+}
+
+.range-label {
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 5px;
+
+  font-size: 10px;
+
+  color: #d1e8e7;
+}
+
+.range-label b {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+input[type="range"] {
+  width: 100%;
+
+  margin: 2px 0 5px;
+
+  accent-color: #83d39b;
+
+  cursor: pointer;
+}
+
+input[type="number"] {
+  width: 100%;
+
+  min-width: 0;
+
+  padding: 7px;
+
+  border-radius: 5px;
+
+  border: 1px solid
+    rgba(255, 255, 255, 0.20);
+
+  background: rgba(0, 0, 0, 0.20);
+
+  color: #ffffff;
+
+  font-size: 12px;
+}
+
+.full-button {
+  width: 100%;
+}
+
+
+/* =========================================================
+   13. LECTURA DEL CURSOR
+   ========================================================= */
+
+.reading {
+  min-height: 35px;
+
+  padding: 9px;
+
+  background: rgba(0, 0, 0, 0.17);
+
+  border-radius: 6px;
+
+  font-size: 11px;
+  line-height: 1.7;
+
+  color: #e5f5ef;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   14. ESTADO DEL SISTEMA
+   ========================================================= */
+
+.status {
+  margin-top: 5px;
+
+  padding: 9px;
+
+  border-radius: 6px;
+
+  background: rgba(0, 0, 0, 0.15);
+
+  font-size: 10px;
+  line-height: 1.5;
+
+  color: #b8e8b4;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   15. TITULO DEL CAMPO METEOROLOGICO
+   ========================================================= */
+
+.field-title {
+  position: absolute;
+
+  z-index: 10;
+
+  top: 15px;
+  left: 280px;
+  right: 75px;
+
+  text-align: center;
+
+  pointer-events: none;
+
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+}
+
+.field-name {
+  font-size: 21px;
+  font-weight: 700;
+
+  color: #ffffff;
+}
+
+.forecast-date {
+  margin-top: 5px;
+
+  font-size: 19px;
+  font-weight: 700;
+
+  color: #b8e8b4;
+}
+
+.field-subtitle {
+  margin-top: 6px;
+
+  font-size: 12px;
+
+  color: #c0dce2;
+}
+
+
+/* =========================================================
+   16. CONTROLES DE NAVEGACION
+   ========================================================= */
+
+.navigation {
+  position: absolute;
+
+  z-index: 15;
+
+  top: 15px;
+  right: 15px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.navigation button {
+  width: 35px;
+  height: 35px;
+
+  padding: 0;
+
+  background: rgba(14, 35, 49, 0.90);
+
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.navigation button:hover {
+  background: #218e7e;
+}
+
+
+/* =========================================================
+   17. LEYENDA METEOROLOGICA
+   ========================================================= */
+
+.legend {
+  position: absolute;
+
+  z-index: 15;
+
+  right: 15px;
+  bottom: 38px;
+
+  width: 340px;
+
+  max-width: calc(100% - 290px);
+
+  padding: 12px;
+
+  background: rgba(8, 23, 36, 0.88);
+
+  border: 1px solid
+    rgba(255, 255, 255, 0.15);
+
+  border-radius: 9px;
+
+  box-shadow: 0 4px 15px
+    rgba(0, 0, 0, 0.25);
+}
+
+.legend-title {
+  margin-bottom: 9px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  color: #ffffff;
+}
+
+.colorbar {
+  width: 100%;
+  height: 14px;
+
+  border-radius: 3px;
+
+  border: 1px solid
+    rgba(255, 255, 255, 0.25);
+}
+
+.legend-ticks {
+  display: flex;
+
+  justify-content: space-between;
+
+  margin-top: 5px;
+
+  font-size: 10px;
+
+  color: #d9e5ed;
+}
+
+.statistics {
+  margin-top: 7px;
+
+  font-size: 10px;
+
+  color: #aabecb;
+
+  text-align: right;
+}
+
+
+/* =========================================================
+   18. MENSAJE DE CARGA
+   ========================================================= */
+
+.loading {
+  position: absolute;
+
+  z-index: 30;
+
+  top: 50%;
+  left: calc(50% + 127px);
+
+  transform: translate(-50%, -50%);
+
+  padding: 14px 20px;
+
+  background: rgba(8, 23, 36, 0.95);
+
+  border: 1px solid
+    rgba(255, 255, 255, 0.20);
+
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  color: #ffffff;
+
+  text-align: center;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   19. CREDITOS
+   ========================================================= */
+
+.credits {
+  position: absolute;
+
+  z-index: 10;
+
+  bottom: 12px;
+  right: 15px;
+
+  font-size: 10px;
+
+  color: #a9bac8;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   20. PANTALLAS MEDIANAS
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+  .panel {
+    width: 220px;
+    padding: 12px 9px;
+  }
+
+  .brand h1 {
+    font-size: 21px;
+  }
+
+  .field-title {
+    left: 245px;
+  }
+
+  .field-name {
+    font-size: 18px;
+  }
+
+  .forecast-date {
+    font-size: 16px;
+  }
+
+  .legend {
+    width: 280px;
+    max-width: calc(100% - 255px);
+  }
+
+  .loading {
+    left: calc(50% + 110px);
+  }
+
+}
+
+
+/* =========================================================
+   21. PANTALLAS PEQUENAS
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+  .panel {
+    top: 5px;
+    left: 5px;
+    bottom: 5px;
+
+    width: 185px;
+
+    padding: 10px 7px;
+
+    border-radius: 9px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+  }
+
+  .institution {
+    font-size: 8px;
+  }
+
+  .subtitle {
+    font-size: 9px;
+  }
+
+  .panel h3 {
+    font-size: 9px;
+  }
+
+  .panel button {
+    font-size: 9px;
+  }
+
+  .month-name {
+    font-size: 10px;
+  }
+
+  .field-title {
+    left: 200px;
+    right: 40px;
+  }
+
+  .field-name {
+    font-size: 14px;
+  }
+
+  .forecast-date {
+    font-size: 13px;
+  }
+
+  .field-subtitle {
+    font-size: 9px;
+  }
+
+  .navigation {
+    right: 5px;
+  }
+
+  .navigation button {
+    width: 28px;
+    height: 28px;
+
+    font-size: 17px;
+  }
+
+  .legend {
+    right: 5px;
+    bottom: 30px;
+
+    max-width: calc(100% - 205px);
+
+    padding: 7px;
+  }
+
+  .legend-title {
+    font-size: 9px;
+  }
+
+  .legend-ticks {
+    font-size: 8px;
+  }
+
+  .credits {
+    font-size: 8px;
+    right: 5px;
+  }
+
+  .loading {
+    left: calc(50% + 92px);
+    max-width: calc(100% - 205px);
+  }
+
+}
