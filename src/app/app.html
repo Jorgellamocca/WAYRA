@@ -130,17 +130,15 @@
               @case ('msl') { Presión nivel del mar }
               @case ('msla') { Presión nivel del mar }
 
-              @case ('tp') { Precipitación mensual }
-              @case ('tprate') { Precipitación mensual }
-              @case ('tpara') { Precipitación mensual }
+              @case ('tp') { Precipitación }
+              @case ('tprate') { Precipitación }
+              @case ('tpara') { Precipitación }
 
               @case ('rh') { Humedad relativa }
               @case ('r') { Humedad relativa }
 
               @case ('q') { Humedad específica }
               @case ('sh') { Humedad específica }
-
-              @case ('none') { Sin campo }
 
               @default {
                 {{ item.name }}
@@ -195,6 +193,21 @@
 
     </section>
 
+
+    <!-- REGIONES NIÑO -->
+    <section>
+      <h3>REGIONES NIÑO</h3>
+      <div class="buttons cols-2">
+        @for (region of ninoRegions; track region.id) {
+          <button type="button"
+                  [class.active]="activeNino().includes(region.id)"
+                  [attr.aria-pressed]="activeNino().includes(region.id)"
+                  (click)="toggleNino(region.id)">
+            <span [style.color]="region.color">●</span> {{ region.name }}
+          </button>
+        }
+      </div>
+    </section>
 
     <!-- MESES DE PRONOSTICO -->
 
@@ -300,8 +313,35 @@
 
       </label>
 
+@if (contoursAvailable()) {
+  <label class="check-row">
+    <input type="checkbox"
+           [checked]="showContours()"
+           (change)="toggleContours()">
+    ISOLÍNEAS
+  </label>
+}
+
     </section>
 
+    <!-- CAPAS GEOGRÁFICAS DEL PERÚ -->
+    <section>
+      <h3>CAPAS GEOGRÁFICAS</h3>
+      @for (layer of geographicLayers; track layer.id) {
+        <label class="check-row">
+          <input type="checkbox"
+                 [checked]="activeGeographic().includes(layer.id)"
+                 [disabled]="loadingGeographic().includes(layer.id)"
+                 (change)="toggleGeographic(layer.id)">
+          <span [style.color]="layer.color">●</span>
+          {{ layer.name }}
+          @if (loadingGeographic().includes(layer.id)) { … }
+        </label>
+      }
+      @if (geographicError()) {
+        <div class="small-note" role="alert">{{ geographicError() }}</div>
+      }
+    </section>
 
     <!-- CONFIGURACION DEL VIENTO -->
 
@@ -499,7 +539,7 @@
 
     <!-- CONFIGURACION DE COLORES -->
 
-    @if (variable() !== 'none') {
+    @if (selectedDataset()) {
 
       <section>
 
@@ -615,7 +655,7 @@
 
     <div class="field-name">
 
-      {{ selectedDataset()?.name || fieldName() }}
+      {{ displayName(selectedDataset()?.name || fieldName()) }}
 
     </div>
 
@@ -688,7 +728,7 @@
 
   <!-- LEYENDA -->
 
-  @if (variable() !== 'none') {
+  @if (selectedDataset()) {
 
     <div class="legend">
 
@@ -711,6 +751,24 @@
 
         }
 
+      </div>
+
+      <div class="dual-range" [class.range-disabled]="loading()">
+        <div class="range-track"></div>
+        <div class="range-selected" [style.left.%]="sliderLeft()" [style.right.%]="sliderRight()"></div>
+        <input type="range" class="range-low" aria-label="Mínimo de colores"
+          [min]="sliderMin()" [max]="sliderMax()" [step]="sliderStep()"
+          [value]="minimum()" [disabled]="loading()"
+          (input)="changeSlider('min', $any($event.target).value)">
+        <input type="range" class="range-high" aria-label="Máximo de colores"
+          [min]="sliderMin()" [max]="sliderMax()" [step]="sliderStep()"
+          [value]="maximum()" [disabled]="loading()"
+          (input)="changeSlider('max', $any($event.target).value)">
+      </div>
+      <div class="range-footer">
+        <span>{{ sliderMin() }}</span>
+        <button type="button" (click)="resetPalette()">Restablecer</button>
+        <span>{{ sliderMax() }}</span>
       </div>
 
       <div class="statistics">

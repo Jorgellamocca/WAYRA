@@ -19,6 +19,11 @@ import {
 } from 'three/addons/controls/OrbitControls.js';
 
 import { mesh } from 'topojson-client';
+import { NinoEngine, NINO_REGIONS } from './engines/nino-engine';
+import { GeographicEngine, GEOGRAPHIC_LAYERS } from './engines/geographic-engine';
+import { TopographicEngine } from './engines/topographic-engine';
+import { RasterEngine } from './engines/raster-engine';
+import { ContourEngine } from './engines/contour-engine';
 import { geoPath, geoEquirectangular } from 'd3-geo';
 
 import {
@@ -71,6 +76,32 @@ export class App implements AfterViewInit, OnDestroy {
   >;
 
   private texture?: THREE.CanvasTexture;
+  private satelliteTexture?: THREE.Texture;
+  private satellite?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+
+  private async loadSatellite(): Promise<void> {
+    const loader = new THREE.TextureLoader();
+    const files = this.renderer.capabilities.maxTextureSize >= 8192
+      ? ['earth_8k.jpg', 'earth.jpg'] : ['earth.jpg'];
+    for (const file of files) {
+      try {
+        const texture = await loader.loadAsync(`maps/textures/${file}`);
+        if (this.destroyed) { texture.dispose(); return; }
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.offset.x = 0.5;
+        texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+        this.satelliteTexture?.dispose();
+        this.satelliteTexture = texture;
+        if (this.satellite) {
+          this.satellite.material.map = texture;
+          this.satellite.material.color.set('#ffffff');
+          this.satellite.material.needsUpdate = true;
+        }
+        return;
+      } catch (error) { console.warn('Textura no disponible:', file, error); }
+    }
+  }
   private observer!: ResizeObserver;
 
   private borders: number[][][] = [];
@@ -84,6 +115,7 @@ export class App implements AfterViewInit, OnDestroy {
   private pointer = new THREE.Vector2();
 
   private currentField?: ClimateField;
+  private paletteDirty = false;
 
   private customRanges = new Map<
     string,
@@ -154,6 +186,51 @@ export class App implements AfterViewInit, OnDestroy {
   colors = signal<string[]>([]);
 
   showBorders = signal(true);
+  readonly ninoRegions = NINO_REGIONS;
+  private ninoEngine = new NinoEngine();
+  activeNino = signal<string[]>(
+  NINO_REGIONS.map(region => region.id)
+  );
+
+  toggleNino(id: string): void {
+    this.activeNino.update(ids => ids.includes(id)
+      ? ids.filter(value => value !== id) : [...ids, id]);
+    this.updateTexture();
+  }
+
+  readonly geographicLayers = GEOGRAPHIC_LAYERS;
+  private geographicEngine = new GeographicEngine();
+  activeGeographic = signal<string[]>([]);
+  loadingGeographic = signal<string[]>([]);
+  geographicError = signal('');
+
+  async toggleGeographic(id: string): Promise<void> {
+    if (this.loadingGeographic().includes(id)) return;
+    const visible = !this.activeGeographic().includes(id);
+    this.geographicError.set('');
+    this.loadingGeographic.update(ids => [...ids, id]);
+    try {
+      await this.geographicEngine.setVisible(id, visible);
+      if (this.destroyed) return;
+      this.activeGeographic.update(ids => visible
+        ? [...ids, id] : ids.filter(value => value !== id));
+    } catch (error) {
+      if (!this.destroyed) this.geographicError.set(String(error));
+    } finally {
+      if (!this.destroyed) this.loadingGeographic.update(ids => ids.filter(value => value !== id));
+    }
+  }
+
+  private rasterEngine = new RasterEngine();
+  private topography = new TopographicEngine();
+  private contourEngine = new ContourEngine();
+  showContours = signal(true);
+  contoursAvailable = computed(() => this.contourEngine.supports(this.variable()));
+
+  toggleContours(): void {
+    this.showContours.update(v => !v);
+    this.updateTexture();
+  }
 
   cursorText = signal('');
 
@@ -292,18 +369,6 @@ export class App implements AfterViewInit, OnDestroy {
 
         result.push(...fields);
 
-        result.push({
-
-          ...wind,
-
-          variable: 'none',
-
-          name: 'Solo estelas de viento',
-
-          units: ''
-
-        });
-
       } else {
 
         result.push(...fields);
@@ -340,9 +405,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       'msl', 'msla',
 
-      'tp', 'tprate', 'tpara',
-
-      'none'
+      'tp', 'tprate', 'tpara'
 
     ];
 
@@ -394,6 +457,31 @@ export class App implements AfterViewInit, OnDestroy {
     )].sort((a, b) => a - b);
 
   });
+
+  displayName(name: string): string {
+    return name.replace(/precipitación mensual/gi, 'Precipitación');
+  }
+
+  private scaleDomain = signal({ min: 0, max: 30 });
+  sliderMin = computed(() => this.scaleDomain().min);
+  sliderMax = computed(() => this.scaleDomain().max);
+  sliderStep = computed(() => {
+    const span = this.sliderMax() - this.sliderMin();
+    return span >= 100 ? 1 : span >= 20 ? 0.5 : 0.1;
+  });
+  sliderLeft = computed(() => 100 * (this.minimum() - this.sliderMin()) /
+    (this.sliderMax() - this.sliderMin()));
+  sliderRight = computed(() => 100 * (this.sliderMax() - this.maximum()) /
+    (this.sliderMax() - this.sliderMin()));
+
+  changeSlider(edge: 'min' | 'max', value: string): void {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return;
+    const step = this.sliderStep();
+    const min = edge === 'min' ? Math.min(n, this.maximum() - step) : this.minimum();
+    const max = edge === 'max' ? Math.max(n, this.minimum() + step) : this.maximum();
+    this.changeRange(String(Number(min.toFixed(6))), String(Number(max.toFixed(6))));
+  }
 
   legendGradient = computed(() =>
 
@@ -497,6 +585,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.controls.maxDistance = 20;
 
     this.scene.add(this.earth);
+    this.scene.add(this.geographicEngine.group);
 
     this.scene.add(this.windEngine.mesh);
 
@@ -549,6 +638,9 @@ export class App implements AfterViewInit, OnDestroy {
       const topology = await response.json();
 
       if (this.destroyed) return;
+
+      this.rasterEngine.setLand(topology);
+      void this.loadSatellite();
 
       this.borders = mesh(
 
@@ -965,11 +1057,11 @@ export class App implements AfterViewInit, OnDestroy {
 
       project: (lon, lat) =>
 
-        this.projectPoint(lon, lat),
+        this.topography.visible(this.level(), lon, lat) ? this.projectPoint(lon, lat) : null,
 
       inverse: (x, y) =>
 
-        this.inversePoint(x, y)
+        (() => { const p = this.inversePoint(x, y); return p && this.topography.visible(this.level(), p.lon, p.lat) ? p : null; })()
 
     });
 
@@ -1013,18 +1105,28 @@ export class App implements AfterViewInit, OnDestroy {
 
     }
 
+    this.satellite = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({
+      color: this.satelliteTexture ? '#ffffff' : '#16374b',
+      map: this.satelliteTexture ?? null
+    }));
+    this.satellite.renderOrder = 0;
+    this.earth.add(this.satellite);
+
     this.surface = new THREE.Mesh(
 
       geometry,
 
       new THREE.MeshBasicMaterial({
 
-        color: '#ffffff'
+        color: '#ffffff',
+        transparent: true,
+        depthWrite: false
 
       })
 
     );
 
+    this.surface.renderOrder = 1;
     this.earth.add(this.surface);
 
     this.updateTexture();
@@ -1039,8 +1141,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     if (!this.surface) return;
 
-    const width = 2048;
-    const height = 1024;
+    const width = Math.min(4096, this.renderer.capabilities.maxTextureSize);
+    const height = width / 2;
 
     const canvas = document.createElement('canvas');
 
@@ -1049,9 +1151,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     const ctx = canvas.getContext('2d')!;
 
-    ctx.fillStyle = '#16374b';
-
-    ctx.fillRect(0, 0, width, height);
+    // Transparent meteorological overlay over the independent satellite mesh.
+    ctx.clearRect(0, 0, width, height);
 
     // ------------------------------------------------
     // CAMPO METEOROLÓGICO
@@ -1060,8 +1161,6 @@ export class App implements AfterViewInit, OnDestroy {
     if (
 
       this.currentField &&
-
-      this.variable() !== 'none' &&
 
       this.colors().length >= 2
 
@@ -1107,23 +1206,15 @@ export class App implements AfterViewInit, OnDestroy {
 
       rasterCtx.putImageData(image, 0, 0);
 
-      ctx.globalAlpha = this.opacity();
-
-      ctx.imageSmoothingEnabled = true;
-
-      ctx.imageSmoothingQuality = 'high';
-
-      ctx.drawImage(
-
-        raster,
-
-        0, 0,
-
-        width, height
-
-      );
-
-      ctx.globalAlpha = 1;
+      this.topography.draw(ctx, width, height, field.file.level, topoTarget =>
+      this.rasterEngine.drawMasked(topoTarget, width, height, field.dataset.variable, target => {
+        target.save();
+        target.globalAlpha = this.opacity();
+        target.imageSmoothingEnabled = true;
+        target.imageSmoothingQuality = 'high';
+        target.drawImage(raster, 0, 0, width, height);
+        target.restore();
+      }));
 
     }
 
@@ -1187,15 +1278,11 @@ export class App implements AfterViewInit, OnDestroy {
 
       });
 
-      ctx.strokeStyle = 'rgba(15,25,35,0.85)';
+      ctx.strokeStyle = '#000000';
 
-      ctx.lineWidth = 1.5;
-
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(235,245,250,0.8)';
-
-      ctx.lineWidth = 0.6;
+      ctx.lineWidth = width / 2048 * 1.2;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
 
       ctx.stroke();
 
@@ -1204,6 +1291,15 @@ export class App implements AfterViewInit, OnDestroy {
     // ------------------------------------------------
     // TEXTURA THREE.JS
     // ------------------------------------------------
+
+    if (this.showContours() && this.currentField) {
+      const field = this.currentField;
+      this.topography.draw(ctx, width, height, field.file.level, topoTarget =>
+        this.rasterEngine.drawMasked(topoTarget, width, height, field.dataset.variable,
+        target => this.contourEngine.draw(target, field, width, height)));
+    }
+
+    this.ninoEngine.draw(ctx, width, height, this.activeNino());
 
     const texture = new THREE.CanvasTexture(canvas);
 
@@ -1394,6 +1490,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.minimum.set(saved?.min ?? palette.min);
 
     this.maximum.set(saved?.max ?? palette.max);
+    this.scaleDomain.set({ min: Math.min(palette.min, this.minimum()), max: Math.max(palette.max, this.maximum()) });
 
   }
 
@@ -1628,9 +1725,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       const scalarPromise =
 
-        variable === 'wind_speed' ||
-
-        variable === 'none'
+        variable === 'wind_speed'
 
           ? Promise.resolve(undefined)
 
@@ -1654,7 +1749,8 @@ export class App implements AfterViewInit, OnDestroy {
 
         windPromise,
 
-        scalarPromise
+        scalarPromise,
+        this.topography.load(this.level())
 
       ]);
 
@@ -1700,6 +1796,16 @@ export class App implements AfterViewInit, OnDestroy {
 
         this.updateWindProjection();
 
+        const maskedU = u.values.slice();
+        const maskedV = v.values.slice();
+        for (let j = 0; j < grid.ny; j++) {
+          for (let i = 0; i < grid.nx; i++) {
+            if (!this.topography.visible(this.level(), grid.lon[i], grid.lat[j])) {
+              maskedU[j * grid.nx + i] = NaN;
+              maskedV[j * grid.nx + i] = NaN;
+            }
+          }
+        }
         this.windEngine.setData({
 
           nx: grid.nx,
@@ -1714,9 +1820,9 @@ export class App implements AfterViewInit, OnDestroy {
 
           dy: grid.lat[1] - grid.lat[0],
 
-          u: u.values,
+          u: maskedU,
 
-          v: v.values
+          v: maskedV
 
         });
 
@@ -1744,9 +1850,7 @@ export class App implements AfterViewInit, OnDestroy {
 
         if (
 
-          variable === 'wind_speed' ||
-
-          variable === 'none'
+          variable === 'wind_speed'
 
         ) {
 
@@ -1768,7 +1872,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       if (field) {
 
-        this.fieldName.set(field.dataset.name);
+        this.fieldName.set(this.displayName(field.dataset.name));
 
         this.units.set(field.dataset.units);
 
@@ -1798,7 +1902,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       } else {
 
-        this.fieldName.set('Solo estelas de viento');
+        this.fieldName.set('Sin datos');
 
         this.units.set('');
 
@@ -2140,6 +2244,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.minimum.set(min);
 
     this.maximum.set(max);
+    this.scaleDomain.update(d => ({ min: Math.min(d.min, min), max: Math.max(d.max, max) }));
 
     this.customRanges.set(
 
@@ -2149,7 +2254,7 @@ export class App implements AfterViewInit, OnDestroy {
 
     );
 
-    this.updateTexture();
+    this.paletteDirty = true;
 
   }
 
@@ -2219,7 +2324,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     if (this.currentField) {
 
-      const value = this.climate.getValue(
+      const value = !this.topography.visible(this.currentField.file.level, point.lon, point.lat) || !this.rasterEngine.visible(this.currentField.dataset.variable, point.lon, point.lat)
+        ? null : this.climate.getValue(
 
         this.currentField,
 
@@ -2243,7 +2349,7 @@ export class App implements AfterViewInit, OnDestroy {
 
     }
 
-    const wind = this.windEngine.windAt(
+    const wind = !this.topography.visible(this.level(), point.lon, point.lat) ? null : this.windEngine.windAt(
 
       point.lon,
 
@@ -2316,6 +2422,7 @@ export class App implements AfterViewInit, OnDestroy {
     if (this.mode() === mode) return;
 
     this.mode.set(mode);
+    this.geographicEngine.setMode(mode);
 
     this.createGeometry();
 
@@ -2577,6 +2684,11 @@ export class App implements AfterViewInit, OnDestroy {
 
     // Renderizar mapa y viento.
 
+    if (this.paletteDirty) {
+      this.paletteDirty = false;
+      this.updateTexture();
+    }
+
     this.renderer.render(
 
       this.scene,
@@ -2605,6 +2717,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     }
 
+    this.satellite?.material.dispose();
+    this.satellite = undefined;
     this.earth.clear();
 
   }
@@ -2624,6 +2738,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.controls?.dispose();
 
     this.windEngine.dispose();
+    this.geographicEngine.dispose();
 
     this.renderer?.domElement.removeEventListener(
 
@@ -2643,6 +2758,7 @@ export class App implements AfterViewInit, OnDestroy {
 
     this.clearEarth();
 
+    this.satelliteTexture?.dispose();
     this.renderer?.dispose();
 
     this.renderer?.domElement.remove();
