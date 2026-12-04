@@ -1,3 +1,4 @@
+import { ThemeService } from './services/theme.service';
 import {
   Component,
   AfterViewInit,
@@ -11,6 +12,7 @@ import {
 } from '@angular/core';
 
 import { DecimalPipe } from '@angular/common';
+import { EnsoComponent } from './enso/enso.component';
 
 import * as THREE from 'three';
 
@@ -45,12 +47,13 @@ import {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, EnsoComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 
 export class App implements AfterViewInit, OnDestroy {
+  readonly theme = inject(ThemeService);
 
   @ViewChild('viewer', { static: true })
   viewer!: ElementRef<HTMLDivElement>;
@@ -128,6 +131,25 @@ export class App implements AfterViewInit, OnDestroy {
 
   period = signal('');
 
+  // ==================================================
+  // MODULO DE PRONOSTICO ENSO
+  // ==================================================
+
+  ensoOpen = signal(false);
+
+  ensoAvailable = computed(() => this.period() !== '');
+
+  openEnso(): void {
+    if (!this.ensoAvailable()) return;
+    this.stopPlay();
+    this.ensoOpen.set(true);
+  }
+
+  closeEnso(): void {
+    this.ensoOpen.set(false);
+  }
+
+
   private readonly monthNames = [
     'ENE', 'FEB', 'MAR', 'ABR',
     'MAY', 'JUN', 'JUL', 'AGO',
@@ -161,7 +183,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   mode = signal<'2D' | '3D'>('3D');
 
-  status = signal('Inicializando WAYRA...');
+  status = signal('Inicializando SORIAN...');
 
   loading = signal(false);
 
@@ -535,7 +557,7 @@ export class App implements AfterViewInit, OnDestroy {
     this.scene = new THREE.Scene();
 
     this.scene.background =
-      new THREE.Color('#07111f');
+      new THREE.Color(this.theme.effective() === 'light' ? '#e8eff3' : '#07111f');
 
     this.camera = new THREE.PerspectiveCamera(
 
@@ -734,17 +756,17 @@ export class App implements AfterViewInit, OnDestroy {
       );
 
       console.log(
-        'WAYRA - Periodo operativo:',
+        'SORIAN - Periodo operativo:',
         this.period()
       );
 
       console.log(
-        'WAYRA - Modelos:',
+        'SORIAN - Modelos:',
         this.models()
       );
 
       console.log(
-        'WAYRA - Inicialización:',
+        'SORIAN - Inicialización:',
         this.initializationLabel()
       );
 
@@ -2689,6 +2711,7 @@ export class App implements AfterViewInit, OnDestroy {
       this.updateTexture();
     }
 
+    (this.scene.background as THREE.Color).set(this.theme.effective() === 'light' ? '#e8eff3' : '#07111f');
     this.renderer.render(
 
       this.scene,

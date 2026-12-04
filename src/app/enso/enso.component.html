@@ -1,0 +1,596 @@
+<!-- ========================================================
+     SORIAN 2.0 - SENAMHI
+     ARCHIVO: enso.component.html
+     INTERFAZ DEL MODULO ENSO
+========================================================= -->
+
+<div class="enso-backdrop">
+
+  <section
+    class="enso-window"
+    [class.expanded]="expanded()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Predicción ENSO">
+
+
+    <!-- ==================================================
+         1. ENCABEZADO
+    =================================================== -->
+
+    <header class="enso-header">
+
+
+
+      <div class="enso-brand">
+
+        <div class="enso-institution">
+          MODELOS NUMÉRICOS · SENAMHI
+        </div>
+
+        <h1>
+          SORIAN <span>· PREDICCIÓN ENSO</span>
+        </h1>
+
+        <div class="enso-subtitle">
+          Predicción multimodelo de anomalías de
+          temperatura superficial del mar
+        </div>
+
+      </div>
+
+
+      <div class="enso-header-actions">
+<div class="sorian-theme-picker" role="group" aria-label="Tema de apariencia">
+  <button type="button" title="Tema claro" aria-label="Tema claro" [attr.aria-pressed]="theme.mode() === 'light'" (click)="theme.set('light')">☀</button>
+  <button type="button" title="Tema oscuro" aria-label="Tema oscuro" [attr.aria-pressed]="theme.mode() === 'dark'" (click)="theme.set('dark')">☾</button>
+  <button type="button" title="Tema del sistema" aria-label="Tema del sistema" [attr.aria-pressed]="theme.mode() === 'system'" (click)="theme.set('system')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5M7 21h10"/></svg></button>
+</div>
+
+
+        <button
+          type="button"
+          class="enso-icon-button"
+          (click)="toggleExpanded()"
+          [title]="expanded() ? 'Restaurar ventana' : 'Ampliar ventana'"
+          aria-label="Cambiar tamaño de ventana">
+
+          @if (expanded()) {
+            &#10064;
+          } @else {
+            &#9974;
+          }
+
+        </button>
+
+        <button
+          type="button"
+          class="enso-close-button"
+          (click)="close()"
+          title="Cerrar módulo ENSO"
+          aria-label="Cerrar módulo ENSO">
+
+          &times;
+
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- ==================================================
+         3. BARRA DE CONTROLES
+    =================================================== -->
+
+    <!-- ==================================================
+         4. MENSAJE DE CARGA
+    =================================================== -->
+
+    @if (loading()) {
+
+      <div class="enso-loading" role="status">
+
+        <div class="enso-spinner"></div>
+
+        <h3>
+          Cargando predicciones ENSO...
+        </h3>
+
+        <p>
+          Leyendo observaciones y miembros de los modelos
+          climáticos para la condición inicial {{ period }}.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- ==================================================
+         5. MENSAJE DE ERROR
+    =================================================== -->
+
+    @if (error()) {
+
+      <div class="enso-error" role="alert">
+
+        <h3>
+          Predicción ENSO no disponible
+        </h3>
+
+        <p>
+          {{ error() }}
+        </p>
+
+        <button
+          type="button"
+          (click)="loadData()">
+
+          Volver a intentar
+
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- ==================================================
+         6. AREA PRINCIPAL
+
+         IMPORTANTE:
+         Los contenedores de D3 deben permanecer en el DOM
+         para funcionar con ViewChild static: true.
+    =================================================== -->
+
+    <div
+      class="enso-content"
+      [class.settings-closed]="!settingsOpen()"
+      [hidden]="loading() || !!error() || !data()">
+
+
+      <!-- =================================================
+           7. CONTENEDOR DE GRAFICOS
+      ================================================== -->
+
+      @if (!settingsOpen()) {
+        <div class="enso-settings-rail">
+          <button type="button" class="enso-icon-button enso-settings-toggle"
+        (click)="toggleSettings()" [attr.aria-expanded]="settingsOpen()"
+        aria-controls="enso-settings"
+        [attr.aria-label]="settingsOpen() ? 'Ocultar panel izquierdo' : 'Mostrar panel izquierdo'"
+        [title]="settingsOpen() ? 'Ocultar panel izquierdo' : 'Mostrar panel izquierdo'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16" />
+          @if (settingsOpen()) { <path d="m16 9-3 3 3 3" /> }
+          @else { <path d="m13 9 3 3-3 3" /> }
+        </svg>
+      </button>
+        </div>
+      }
+      <aside class="enso-legend" id="enso-settings" [hidden]="!settingsOpen()">
+        <div class="enso-settings-heading">
+          <span>CONFIGURACIÓN</span>
+          <button type="button" class="enso-icon-button enso-settings-toggle"
+        (click)="toggleSettings()" [attr.aria-expanded]="settingsOpen()"
+        aria-controls="enso-settings"
+        [attr.aria-label]="settingsOpen() ? 'Ocultar panel izquierdo' : 'Mostrar panel izquierdo'"
+        [title]="settingsOpen() ? 'Ocultar panel izquierdo' : 'Mostrar panel izquierdo'">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M9 4v16" />
+          @if (settingsOpen()) { <path d="m16 9-3 3 3 3" /> }
+          @else { <path d="m13 9 3 3-3 3" /> }
+        </svg>
+      </button>
+        </div>
+    <div class="enso-toolbar">
+
+      <!-- SELECCION DE REGION -->
+
+      <div class="enso-control-group">
+
+        <span class="enso-control-label">
+          REGIÓN
+        </span>
+
+        <div class="enso-button-group">
+
+          <button
+            type="button"
+            [class.active]="regionView() === 'ALL'"
+            [attr.aria-pressed]="regionView() === 'ALL'"
+            (click)="changeRegion('ALL')">
+
+            Ambas regiones
+
+          </button>
+
+          <button
+            type="button"
+            [class.active]="regionView() === 'N12'"
+            [attr.aria-pressed]="regionView() === 'N12'"
+            (click)="changeRegion('N12')">
+
+            Niño 1+2
+
+          </button>
+
+          <button
+            type="button"
+            [class.active]="regionView() === 'N34'"
+            [attr.aria-pressed]="regionView() === 'N34'"
+            (click)="changeRegion('N34')">
+
+            Niño 3.4
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <div class="enso-control-group">
+        <span class="enso-control-label">GRÁFICOS</span>
+        <div class="enso-button-group" role="group" aria-label="Gráficos">
+          <button type="button" [class.active]="chartView() === 'boxplot'"
+            [attr.aria-pressed]="chartView() === 'boxplot'"
+            (click)="changeChartView('boxplot')">POR MODELO</button>
+          <button type="button" [class.active]="chartView() === 'plume'"
+            [attr.aria-pressed]="chartView() === 'plume'"
+            (click)="changeChartView('plume')">MULTIMODELO</button>
+        </div>
+      </div>
+
+
+    </div>
+
+
+        <div class="enso-models-panel">
+        <div class="enso-legend-header">
+
+          <h3>
+            MODELOS CLIMÁTICOS
+          </h3>
+
+          <span class="enso-model-count">
+
+            {{ selectedModels().length }}
+            /
+            {{ modelOrder().length }}
+
+          </span>
+
+        </div>
+
+
+        <div class="enso-legend-description">
+
+          Selecciona los modelos que deseas visualizar.
+
+        </div>
+
+
+        <!-- SELECCION GENERAL -->
+
+        <div class="enso-legend-actions">
+
+          <button
+            type="button"
+            [class.active]="allModelsSelected()"
+            (click)="selectAllModels()">
+
+            Todos
+
+          </button>
+
+
+
+        </div>
+
+
+        <!-- LISTA DINAMICA DE MODELOS -->
+
+        <div class="enso-model-list">
+
+          @for (model of modelOrder(); track model) {
+
+            <button
+              type="button"
+              class="enso-model-item"
+              [class.selected]="isModelSelected(model)"
+              [attr.aria-pressed]="isModelSelected(model)"
+              (click)="toggleModel(model)"
+              [title]="model.toUpperCase()">
+
+
+              <span
+                class="enso-model-color"
+                [style.background-color]="modelColors()[model]">
+
+              </span>
+
+
+              <span class="enso-model-name">
+
+                {{ model.toUpperCase() }}
+
+              </span>
+
+
+              <span class="enso-member-count">
+
+                {{ memberLabel(model) }}
+
+              </span>
+
+
+              <span class="enso-model-check">
+
+                @if (isModelSelected(model)) {
+
+                  &#10003;
+
+                }
+
+              </span>
+
+            </button>
+
+          }
+
+        </div>
+
+
+        </div>
+
+
+        <section class="enso-categories" aria-label="Categorías ENSO">
+          <h3>CATEGORÍAS ENSO</h3>
+          <p>Anomalía de TSM (°C)</p>
+          @if (regionView() !== 'N34') {
+            <h4>Niño 1+2</h4>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#28279B"></span><span>FRÍA FUERTE</span><small>&lt; −1.3</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#4F4FF5"></span><span>FRÍA MODERADA</span><small>−1.3 a −1.1</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#C1C2E8"></span><span>FRÍA DÉBIL</span><small>−1.1 a −0.7</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#E0E0E0"></span><span>Normal</span><small>−0.7 a +0.5</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#FFDEAB"></span><span>CÁLIDA DÉBIL</span><small>+0.5 a +1.3</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#FFBA69"></span><span>CÁLIDA MODERADA</span><small>+1.3 a +2.1</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#FF7E51"></span><span>CÁLIDA FUERTE</span><small>+2.1 a +3.5</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#D52828"></span><span>CÁLIDA EXTRAORDINARIA</span><small>≥ +3.5</small></div>
+          }
+          @if (regionView() !== 'N12') {
+            <h4>Niño 3.4</h4>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#28279B"></span><span>FRÍA FUERTE</span><small>&lt; −1.5</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#4F4FF5"></span><span>FRÍA MODERADA</span><small>−1.5 a −1.0</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#C1C2E8"></span><span>FRÍA DÉBIL</span><small>−1.0 a −0.5</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#E0E0E0"></span><span>Normal</span><small>−0.5 a +0.5</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#FFDEAB"></span><span>CÁLIDA DÉBIL</span><small>+0.5 a +1.0</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#FFBA69"></span><span>CÁLIDA MODERADA</span><small>+1.0 a +1.5</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#FF7E51"></span><span>CÁLIDA FUERTE</span><small>+1.5 a +2.0</small></div>
+            <div class="enso-category-row"><span class="enso-category-swatch" style="background-color:#D52828"></span><span>CÁLIDA MUY FUERTE</span><small>≥ +2.0</small></div>
+          }
+        </section>
+
+        <div class="enso-toolbar enso-export-toolbar">
+      <!-- EXPORTACION -->
+
+      <div class="enso-control-group enso-export-group">
+
+        <span class="enso-control-label">
+          EXPORTAR
+        </span>
+
+        <div class="enso-button-group">
+
+          <button
+            type="button"
+            class="enso-download-button"
+            [disabled]="loading() || !statistics()"
+            (click)="downloadPNG()"
+            title="Descargar gráficos como imagen PNG">
+
+            &#8595; PNG
+
+          </button>
+
+          <button
+            type="button"
+            class="enso-download-button"
+            [disabled]="loading() || !statistics()"
+            (click)="downloadCSV()"
+            title="Descargar resumen multimodelo CSV">
+
+            &#8595; CSV
+
+          </button>
+
+          <button
+            type="button"
+            class="enso-reset-button"
+            [disabled]="loading() || !data()"
+            (click)="resetView()"
+            title="Restablecer visualización">
+
+            Restablecer
+
+          </button>
+
+        </div>
+
+      </div>
+
+        </div>
+
+        @if (chartView() === 'plume') {
+          <div class="enso-series-legend">
+            <h3>BANDAS DE INCERTIDUMBRE</h3>
+            <div class="enso-series-item"><span class="enso-model-color" style="background-color:#eddee1"></span> Mínimo–Máximo</div>
+            <div class="enso-series-item"><span class="enso-model-color" style="background-color:#dcb7c0"></span> P10–P90</div>
+            <div class="enso-series-item"><span class="enso-model-color" style="background-color:#b87587"></span> P25–P75</div>
+            <p class="enso-legend-description">Bandas calculadas con los modelos seleccionados, con igual peso por modelo.</p>
+            @if (selectedModels().length === 0) {
+              <p class="enso-legend-description" role="status">Selecciona al menos un modelo para visualizar las bandas.</p>
+            }
+          </div>
+        }
+
+        <!-- INFORMACION DE MIEMBROS -->
+
+        <div class="enso-member-note">
+
+          Los números entre paréntesis indican la cantidad
+          de miembros de cada modelo.
+
+          Si son diferentes, se muestran en el orden
+          Niño 1+2 / Niño 3.4.
+
+          El símbolo — indica que el modelo no está
+          disponible en esa región.
+
+        </div>
+
+
+        <!-- =================================================
+             9. LEYENDA DE SERIES TEMPORALES
+        ================================================== -->
+
+        <div class="enso-series-legend">
+
+          <h3>
+            SERIES TEMPORALES
+          </h3>
+
+
+          <div class="enso-series-item">
+
+            <span class="enso-line observed"></span>
+
+            <span>Observado</span>
+
+          </div>
+
+
+          <div class="enso-series-item">
+
+            <span class="enso-line multimodel"></span>
+
+            <span>{{ multimodelLabel() }}</span>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             10. NOTA METODOLOGICA
+        ================================================== -->
+
+        <div class="enso-method-note">
+
+          <strong>
+            Promedio multimodelo
+          </strong>
+
+          <p>
+            Cada modelo tiene el mismo peso,
+            independientemente de su número de miembros.
+          </p>
+
+          <p>
+            @if (multimodelMode() === 'total') {
+              El promedio incluye todos los modelos disponibles, aunque algunos modelos estén ocultos.
+            } @else {
+              El promedio incluye únicamente los modelos seleccionados con datos disponibles en cada mes y región.
+            }
+          </p>
+
+        </div>
+
+
+      </aside>
+
+      <div
+        class="enso-charts"
+        #chartContainer>
+
+
+        <!-- GRAFICO NINO 1+2 -->
+
+        <div
+          class="enso-chart-card"
+          [hidden]="regionView() === 'N34'">
+
+          <div
+            class="enso-chart"
+            #chartN12>
+
+          </div>
+
+        </div>
+
+
+        <!-- GRAFICO NINO 3.4 -->
+
+        <div
+          class="enso-chart-card"
+          [hidden]="regionView() === 'N12'">
+
+          <div
+            class="enso-chart"
+            #chartN34>
+
+          </div>
+
+        </div>
+
+
+      </div>
+
+
+      <!-- =================================================
+           8. PANEL DE MODELOS CLIMATICOS
+      ================================================== -->
+
+
+
+    </div>
+
+
+    <!-- ==================================================
+         11. PIE DEL MODULO
+    =================================================== -->
+
+    <footer class="enso-footer">
+
+      <div class="enso-footer-source">
+
+        SENAMHI · Subdirección de Cambio Climático y Modelamiento Atmosférico
+
+      </div>
+
+      <div class="enso-footer-method">
+
+        @if (chartView() === 'boxplot') {
+          Diagramas de caja: Q1–Q3 · Mediana · Bigotes 1.5 IQR
+        } @else {
+          Bandas de incertidumbre: Mín–Máx · P10–P90 · P25–P75
+        }
+
+      </div>
+
+      <div class="enso-footer-version">
+
+        SORIAN 2.0
+
+      </div>
+
+    </footer>
+
+
+  </section>
+
+</div>

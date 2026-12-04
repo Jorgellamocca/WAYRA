@@ -1,6 +1,5 @@
-
 /* =========================================================
-   WAYRA 2.0 - SENAMHI
+   SORIAN 2.0 - SENAMHI
    ESTILOS GLOBALES
    ========================================================= */
 
@@ -114,3 +113,22 @@ button {
   background: #218e7e;
   color: #ffffff;
 }
+
+:root {
+ --ui-bg:#07111f; --ui-text:#eef7fa; --ui-muted:#c0d9df; --ui-border:#ffffff26;
+ --ui-panel:linear-gradient(155deg,rgba(20,49,66,.95),rgba(24,77,77,.94),rgba(27,91,69,.94));
+ --ui-surface:#193548; --ui-control:#ffffff19; --ui-hover:#ffffff35; --ui-active:#218e7e; --ui-active-text:#fff; --ui-accent:#8adbd7; --ui-scroll:#659d92;
+}
+:root[data-theme='light'] {
+ color-scheme:light;
+ --ui-bg:#e8eff3; --ui-text:#24394a; --ui-muted:#496575; --ui-border:#7696a44d;
+ --ui-panel:linear-gradient(155deg,rgba(255,255,255,.97),rgba(218,235,233,.94),rgba(231,240,222,.95));
+ --ui-surface:#f5fafb; --ui-control:#ffffffa8; --ui-hover:#d7e7f2; --ui-active:#bfd8ef; --ui-active-text:#08478c; --ui-accent:#0754a3; --ui-scroll:#7298ba;
+}
+html,body {background:var(--ui-bg);color:var(--ui-text);color-scheme:dark;}
+html[data-theme='light'],html[data-theme='light'] body {color-scheme:light;}
+::-webkit-scrollbar-thumb {background:var(--ui-scroll);}
+.sorian-theme-picker {display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-shrink:0;}
+.sorian-theme-picker button {display:grid;place-items:center;width:29px;height:29px;min-height:29px;padding:0;border:1px solid var(--ui-border);border-radius:6px;background:var(--ui-control);color:var(--ui-text);font-size:18px;cursor:pointer;}
+.sorian-theme-picker button[aria-pressed='true'] {background:var(--ui-active);color:var(--ui-active-text);border-color:var(--ui-accent);}
+.sorian-theme-picker button:focus-visible {outline:2px solid var(--ui-accent);outline-offset:2px;}

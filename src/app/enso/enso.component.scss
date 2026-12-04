@@ -1,0 +1,1752 @@
+// ============================================================
+// SORIAN 2.0 - SENAMHI
+// ARCHIVO: enso.component.scss
+// DISEÑO VISUAL DEL MODULO ENSO
+// ============================================================
+
+
+// ============================================================
+// 1. CONFIGURACION GENERAL
+// ============================================================
+
+:host {
+
+  --enso-background: #0b1626;
+  --enso-panel: #122237;
+  --enso-panel-light: #192c42;
+  --enso-border: #2b4057;
+
+  --enso-text: #e7eef6;
+  --enso-muted: #94acc3;
+
+  --enso-primary: #197da5;
+  --enso-primary-hover: #239bc5;
+
+  --enso-success: #65d6a1;
+  --enso-danger: #ef6464;
+
+  font-family: Arial, Helvetica, sans-serif;
+
+  color: var(--enso-text);
+
+  font-size: 13px;
+
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+
+// ============================================================
+// 2. FONDO SUPERPUESTO AL MAPA
+// ============================================================
+
+.enso-backdrop {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 10000;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 16px;
+
+  background: rgba(3, 10, 20, 0.82);
+
+  backdrop-filter: blur(5px);
+
+}
+
+
+// ============================================================
+// 3. VENTANA PRINCIPAL
+// ============================================================
+
+.enso-window {
+
+  display: flex;
+
+  flex-direction: column;
+
+  width: 98%;
+
+  max-width: 1900px;
+
+  height: 95dvh;
+
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: var(--enso-background);
+
+  border: 1px solid var(--enso-border);
+
+  border-radius: 12px;
+
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.55);
+
+}
+
+
+// MODO AMPLIADO
+
+.enso-window.expanded {
+
+  position: fixed;
+
+  inset: 0;
+
+  width: 100%;
+
+  height: 100dvh;
+
+  max-width: none;
+
+  border-radius: 0;
+
+  border: none;
+
+}
+
+
+// ============================================================
+// 4. ENCABEZADO
+// ============================================================
+
+.enso-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 20px;
+
+  padding: 14px 22px;
+
+  background: linear-gradient(
+    110deg,
+    #102238,
+    #0b1727
+  );
+
+  border-bottom: 1px solid var(--enso-border);
+
+}
+
+.enso-brand {
+
+  min-width: 0;
+
+}
+
+.enso-institution {
+
+  color: #89b9d5;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  letter-spacing: 1.8px;
+
+  margin-bottom: 5px;
+
+}
+
+.enso-brand h1 {
+
+  margin: 0;
+
+  font-size: 27px;
+
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  color: #ffffff;
+
+}
+
+.enso-brand h1 span {
+
+  color: #51c1e6;
+
+}
+
+.enso-subtitle {
+
+  margin-top: 5px;
+
+  font-size: 12px;
+
+  line-height: 1.4;
+
+  color: var(--enso-muted);
+
+}
+
+
+// ============================================================
+// 5. BOTONES DEL ENCABEZADO
+// ============================================================
+
+.enso-header-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  flex-shrink: 0;
+
+}
+
+.enso-icon-button,
+.enso-close-button {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  width: 36px;
+
+  height: 36px;
+
+  padding: 0;
+
+  border: 1px solid var(--enso-border);
+
+  border-radius: 6px;
+
+  background: var(--enso-panel-light);
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  font-size: 20px;
+
+  transition: background 0.15s ease;
+
+}
+
+.enso-icon-button:hover {
+
+  background: var(--enso-primary);
+
+}
+
+.enso-close-button {
+
+  font-size: 28px;
+
+  line-height: 1;
+
+}
+
+.enso-close-button:hover {
+
+  background: #a92d3c;
+
+  border-color: #d24b58;
+
+}
+
+
+// ============================================================
+// 6. INFORMACION OPERATIVA
+// ============================================================
+
+.enso-information {
+
+  display: grid;
+
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  gap: 8px;
+
+  padding: 10px 18px;
+
+  flex-shrink: 0;
+
+  background: #0d1b2c;
+
+  border-bottom: 1px solid var(--enso-border);
+
+}
+
+.enso-info-item {
+
+  display: flex;
+
+  flex-direction: column;
+
+  justify-content: center;
+
+  gap: 5px;
+
+  min-width: 0;
+
+  padding: 9px 13px;
+
+  background: var(--enso-panel);
+
+  border: 1px solid #23384e;
+
+  border-radius: 6px;
+
+}
+
+.enso-info-label {
+
+  color: var(--enso-muted);
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  letter-spacing: 0.7px;
+
+}
+
+.enso-info-item strong {
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+  color: #ffffff;
+
+  overflow-wrap: anywhere;
+
+}
+
+
+// ============================================================
+// 7. BARRA DE CONTROLES
+// ============================================================
+
+.enso-toolbar {
+
+  display: flex;
+
+  align-items: flex-end;
+
+  flex-wrap: wrap;
+
+  gap: 12px 20px;
+
+  padding: 10px 18px;
+
+  flex-shrink: 0;
+
+  background: var(--enso-panel);
+
+  border-bottom: 1px solid var(--enso-border);
+
+}
+
+.enso-control-group {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+
+}
+
+.enso-control-label {
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  color: var(--enso-muted);
+
+  letter-spacing: 0.7px;
+
+}
+
+.enso-button-group {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+}
+
+.enso-export-group {
+
+  margin-left: auto;
+
+}
+
+
+// ============================================================
+// 8. ESTILO GENERAL DE BOTONES
+// ============================================================
+
+.enso-toolbar button,
+.enso-legend-actions button,
+.enso-error button {
+
+  padding: 7px 11px;
+
+  min-height: 31px;
+
+  border: 1px solid #344b63;
+
+  border-radius: 5px;
+
+  background: #1a2c41;
+
+  color: #c8d8e8;
+
+  font-family: inherit;
+
+  font-size: 11px;
+
+  font-weight: 500;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+
+}
+
+.enso-toolbar button:hover,
+.enso-legend-actions button:hover,
+.enso-error button:hover {
+
+  background: #29445e;
+
+  color: #ffffff;
+
+}
+
+.enso-toolbar button.active,
+.enso-legend-actions button.active {
+
+  background: var(--enso-primary);
+
+  border-color: #299bc4;
+
+  color: #ffffff;
+
+}
+
+.enso-toolbar button:disabled {
+
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+}
+
+.enso-window button:focus-visible {
+
+  outline: 2px solid #65c9f0;
+
+  outline-offset: 2px;
+
+}
+
+
+// ============================================================
+// 9. BOTONES DE EXPORTACION
+// ============================================================
+
+.enso-toolbar .enso-download-button {
+
+  background: #123b43;
+
+  border-color: #28606a;
+
+  color: #9ee6da;
+
+  font-weight: 600;
+
+}
+
+.enso-toolbar .enso-download-button:hover:not(:disabled) {
+
+  background: #1b5961;
+
+  color: #ffffff;
+
+}
+
+.enso-toolbar .enso-reset-button {
+
+  background: #25364a;
+
+  color: #c6d4e3;
+
+}
+
+
+// ============================================================
+// 10. AREA PRINCIPAL
+// ============================================================
+
+.enso-content {
+
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr) 245px;
+
+  align-items: start;
+
+  flex: 1;
+
+  min-height: 0;
+
+  min-width: 0;
+
+  gap: 12px;
+
+  padding: 12px;
+
+  overflow: auto;
+
+}
+
+
+// ============================================================
+// 11. CONTENEDOR DE GRAFICOS
+// ============================================================
+
+.enso-charts {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  width: 100%;
+
+}
+
+.enso-chart-card {
+
+  min-width: 0;
+
+  width: 100%;
+
+  background: #ffffff;
+
+  border: 1px solid #c4d0dc;
+
+  border-radius: 7px;
+
+  overflow: hidden;
+
+}
+
+.enso-chart {
+
+  display: block;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 340px;
+
+  overflow-x: auto;
+
+  overflow-y: hidden;
+
+  background: #ffffff;
+
+  overscroll-behavior-x: contain;
+
+}
+
+
+// ============================================================
+// 12. PANEL LATERAL DE MODELOS
+// ============================================================
+
+.enso-legend {
+
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+  padding: 12px;
+
+  background: var(--enso-panel);
+
+  border: 1px solid var(--enso-border);
+
+  border-radius: 7px;
+
+}
+
+.enso-legend-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 5px;
+
+  margin-bottom: 7px;
+
+}
+
+.enso-legend-header h3,
+.enso-series-legend h3 {
+
+  margin: 0;
+
+  color: #dce9f4;
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.6px;
+
+}
+
+.enso-model-count {
+
+  padding: 3px 7px;
+
+  background: #223b52;
+
+  border-radius: 4px;
+
+  color: #a5cde5;
+
+  font-size: 10px;
+
+  white-space: nowrap;
+
+}
+
+.enso-legend-description {
+
+  color: var(--enso-muted);
+
+  font-size: 11px;
+
+  line-height: 1.5;
+
+  margin-bottom: 10px;
+
+}
+
+
+// ============================================================
+// 13. SELECCION GENERAL DE MODELOS
+// ============================================================
+
+.enso-legend-actions {
+
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 6px;
+
+  margin-bottom: 10px;
+
+}
+
+.enso-legend-actions button {
+
+  width: 100%;
+
+}
+
+
+// ============================================================
+// 14. LISTA DE MODELOS CLIMATICOS
+// ============================================================
+
+.enso-model-list {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+
+}
+
+.enso-model-item {
+
+  display: grid;
+
+  grid-template-columns:
+    13px
+    minmax(0, 1fr)
+    auto
+    12px;
+
+  align-items: center;
+
+  gap: 6px;
+
+  width: 100%;
+
+  min-height: 25px;
+
+  padding: 5px 6px;
+
+  border: 1px solid transparent;
+
+  border-radius: 4px;
+
+  background: #102033;
+
+  color: #8499ad;
+
+  font-family: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: background 0.15s ease;
+
+}
+
+.enso-model-item.selected {
+
+  background: #1a2e43;
+
+  border-color: #294157;
+
+  color: #e0ebf5;
+
+}
+
+.enso-model-item:hover {
+
+  background: #29465e;
+
+  color: #ffffff;
+
+}
+
+.enso-model-color {
+
+  width: 12px;
+
+  height: 12px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+
+  border-radius: 2px;
+
+  opacity: 0.35;
+
+}
+
+.enso-model-item.selected .enso-model-color {
+
+  opacity: 1;
+
+}
+
+.enso-model-name {
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  line-height: 1.2;
+
+  overflow-wrap: anywhere;
+
+}
+
+.enso-member-count {
+
+  font-size: 9px;
+
+  color: #a0b5c9;
+
+  white-space: nowrap;
+
+}
+
+.enso-model-check {
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  color: var(--enso-success);
+
+  text-align: center;
+
+}
+
+
+// ============================================================
+// 15. NOTA SOBRE MIEMBROS
+// ============================================================
+
+.enso-member-note {
+
+  margin-top: 12px;
+
+  padding-top: 10px;
+
+  border-top: 1px solid var(--enso-border);
+
+  color: #91a8be;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+}
+
+
+// ============================================================
+// 16. LEYENDA DE SERIES TEMPORALES
+// ============================================================
+
+.enso-series-legend {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+
+  margin-top: 14px;
+
+  padding-top: 12px;
+
+  border-top: 1px solid var(--enso-border);
+
+}
+
+.enso-series-legend h3 {
+
+  margin-bottom: 3px;
+
+}
+
+.enso-series-item {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  width: 100%;
+
+  padding: 6px 7px;
+
+  border: 1px solid #2a4158;
+
+  border-radius: 4px;
+
+  background: #1a2e43;
+
+  color: #dce9f4;
+
+  font-family: inherit;
+
+  font-size: 11px;
+
+  text-align: left;
+
+  cursor: pointer;
+
+}
+
+.enso-series-item:hover {
+
+  background: #29465e;
+
+}
+
+.enso-series-item.inactive {
+
+  opacity: 0.4;
+
+}
+
+.enso-line {
+
+  display: inline-block;
+
+  width: 28px;
+
+  height: 0;
+
+  flex-shrink: 0;
+
+}
+
+.enso-line.observed {
+
+  border-top: 2px solid #ffffff;
+
+}
+
+.enso-line.multimodel {
+
+  border-top: 2px dashed #ffffff;
+
+}
+
+
+// ============================================================
+// 17. NOTA METODOLOGICA
+// ============================================================
+
+.enso-method-note {
+
+  margin-top: 12px;
+
+  padding: 10px;
+
+  background: #0d1c2d;
+
+  border-left: 3px solid #2b91b8;
+
+  border-radius: 3px;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+  color: #9bb1c6;
+
+}
+
+.enso-method-note strong {
+
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #d2e7f5;
+
+  font-size: 11px;
+
+}
+
+.enso-method-note p {
+
+  margin: 5px 0;
+
+}
+
+
+// ============================================================
+// 18. MENSAJE DE CARGA
+// ============================================================
+
+.enso-loading {
+
+  display: flex;
+
+  flex: 1;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 0;
+
+  padding: 30px;
+
+  overflow: auto;
+
+  text-align: center;
+
+}
+
+.enso-loading h3 {
+
+  margin: 0;
+
+  color: #d8e8f5;
+
+  font-size: 17px;
+
+}
+
+.enso-loading p {
+
+  margin: 0;
+
+  max-width: 500px;
+
+  color: var(--enso-muted);
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+}
+
+.enso-spinner {
+
+  width: 42px;
+
+  height: 42px;
+
+  border: 3px solid #263b50;
+
+  border-top-color: #42bde7;
+
+  border-radius: 50%;
+
+  animation: enso-spin 0.8s linear infinite;
+
+}
+
+@keyframes enso-spin {
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+// ============================================================
+// 19. MENSAJE DE ERROR
+// ============================================================
+
+.enso-error {
+
+  display: flex;
+
+  flex: 1;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 0;
+
+  padding: 30px;
+
+  overflow: auto;
+
+  text-align: center;
+
+}
+
+.enso-error h3 {
+
+  margin: 0;
+
+  color: #ff9696;
+
+  font-size: 18px;
+
+}
+
+.enso-error p {
+
+  max-width: 700px;
+
+  margin: 0;
+
+  padding: 12px;
+
+  background: #2b1b26;
+
+  border: 1px solid #593441;
+
+  border-radius: 5px;
+
+  color: #efb4b4;
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+
+}
+
+.enso-error button {
+
+  background: var(--enso-primary);
+
+  color: #ffffff;
+
+}
+
+
+// ============================================================
+// 20. PIE DE PAGINA
+// ============================================================
+
+.enso-footer {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  flex-shrink: 0;
+
+  padding: 8px 18px;
+
+  background: #0b1726;
+
+  border-top: 1px solid var(--enso-border);
+
+  color: #8099b0;
+
+  font-size: 10px;
+
+}
+
+.enso-footer-source {
+
+  color: #9cb7cc;
+
+  font-weight: 600;
+
+}
+
+.enso-footer-method {
+
+  text-align: center;
+
+}
+
+.enso-footer-version {
+
+  color: #70b7d5;
+
+  font-weight: 600;
+
+  letter-spacing: 0.5px;
+
+}
+
+
+// ============================================================
+// 21. BARRAS DE DESPLAZAMIENTO
+// ============================================================
+
+.enso-content,
+.enso-chart,
+.enso-loading,
+.enso-error {
+
+  scrollbar-width: thin;
+
+  scrollbar-color: #45647d #142437;
+
+}
+
+.enso-content::-webkit-scrollbar,
+.enso-chart::-webkit-scrollbar {
+
+  width: 8px;
+
+  height: 8px;
+
+}
+
+.enso-content::-webkit-scrollbar-track,
+.enso-chart::-webkit-scrollbar-track {
+
+  background: #142437;
+
+}
+
+.enso-content::-webkit-scrollbar-thumb,
+.enso-chart::-webkit-scrollbar-thumb {
+
+  background: #45647d;
+
+  border-radius: 5px;
+
+}
+
+
+// ============================================================
+// 22. PANTALLAS GRANDES
+// ============================================================
+
+@media (min-width: 1600px) {
+
+  .enso-content {
+
+    grid-template-columns: minmax(0, 1fr) 270px;
+
+    gap: 15px;
+
+    padding: 15px;
+
+  }
+
+  .enso-model-item {
+
+    min-height: 27px;
+
+  }
+
+  .enso-model-name {
+
+    font-size: 11px;
+
+  }
+
+  .enso-member-count {
+
+    font-size: 10px;
+
+  }
+
+}
+
+
+// ============================================================
+// 23. PANTALLAS MEDIANAS
+// ============================================================
+
+@media (max-width: 1300px) {
+
+  .enso-backdrop {
+
+    padding: 8px;
+
+  }
+
+  .enso-window {
+
+    width: 100%;
+
+    height: 97dvh;
+
+  }
+
+  .enso-content {
+
+    grid-template-columns: minmax(0, 1fr) 225px;
+
+    gap: 8px;
+
+    padding: 8px;
+
+  }
+
+  .enso-legend {
+
+    padding: 9px;
+
+  }
+
+  .enso-toolbar {
+
+    gap: 10px;
+
+  }
+
+  .enso-export-group {
+
+    margin-left: 0;
+
+  }
+
+  .enso-toolbar button {
+
+    padding: 6px 9px;
+
+    font-size: 10px;
+
+  }
+
+}
+
+
+// ============================================================
+// 24. TABLETS Y PANTALLAS PEQUEÑAS
+// ============================================================
+
+@media (max-width: 1000px) {
+
+  .enso-content {
+
+    grid-template-columns: minmax(0, 1fr);
+
+  }
+
+  .enso-legend {
+
+    width: 100%;
+
+  }
+
+  .enso-model-list {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 5px;
+
+  }
+
+  .enso-information {
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  }
+
+  .enso-info-item strong {
+
+    font-size: 13px;
+
+  }
+
+  .enso-toolbar {
+
+    padding: 8px 12px;
+
+  }
+
+}
+
+
+// ============================================================
+// 25. DISPOSITIVOS MOVILES
+// ============================================================
+
+@media (max-width: 600px) {
+
+  .enso-backdrop {
+
+    padding: 0;
+
+  }
+
+  .enso-window {
+
+    width: 100%;
+
+    height: 100dvh;
+
+    border: none;
+
+    border-radius: 0;
+
+    overflow-y: auto;
+
+  }
+
+  .enso-header {
+
+    padding: 12px;
+
+    gap: 8px;
+
+  }
+
+  .enso-brand h1 {
+
+    font-size: 21px;
+
+  }
+
+  .enso-institution {
+
+    font-size: 8px;
+
+    letter-spacing: 0.8px;
+
+  }
+
+  .enso-subtitle {
+
+    font-size: 10px;
+
+  }
+
+  .enso-icon-button,
+  .enso-close-button {
+
+    width: 30px;
+
+    height: 30px;
+
+  }
+
+  .enso-information {
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 5px;
+
+    padding: 7px;
+
+  }
+
+  .enso-info-item {
+
+    padding: 7px;
+
+  }
+
+  .enso-info-label {
+
+    font-size: 9px;
+
+  }
+
+  .enso-toolbar {
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: 8px;
+
+    padding: 8px;
+
+  }
+
+  .enso-button-group {
+
+    flex-wrap: wrap;
+
+  }
+
+  .enso-button-group button {
+
+    flex: 1;
+
+  }
+
+  .enso-content {
+
+    flex: 0 0 auto;
+
+    overflow: visible;
+
+    padding: 6px;
+
+  }
+
+  .enso-model-list {
+
+    grid-template-columns: minmax(0, 1fr);
+
+  }
+
+  .enso-model-name {
+
+    font-size: 11px;
+
+  }
+
+  .enso-loading,
+  .enso-error {
+
+    flex: 0 0 auto;
+
+    min-height: 180px;
+
+  }
+
+  .enso-footer {
+
+    justify-content: center;
+
+    padding: 8px;
+
+    font-size: 9px;
+
+  }
+
+}
+
+
+// ============================================================
+// 26. ACCESIBILIDAD
+// ============================================================
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+
+    transition: none !important;
+
+    animation-duration: 0.01ms !important;
+
+  }
+
+}
+
+// ============================================================
+// 27. SELECTOR DEL PROMEDIO MULTIMODELO
+// ============================================================
+.enso-average-selector {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 10px 8px;
+  background: var(--enso-background);
+  border: 1px solid var(--enso-border);
+  border-radius: 6px;
+
+  h3 {
+    margin: 0 0 9px;
+    color: #dce9f4;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .enso-legend-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    margin-bottom: 0;
+    gap: 5px;
+  }
+
+  .enso-legend-actions button {
+    min-width: 0;
+    padding: 7px 3px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .enso-legend-actions button.active {
+    background: var(--enso-primary);
+    border-color: #299bc4;
+    color: #fff;
+  }
+
+  .enso-legend-description {
+    margin: 8px 0 0;
+    color: #f2cc85;
+  }
+}
+
+// 27. Modalidades de predicción ENSO y bandas de incertidumbre
+.enso-button-group button,
+.enso-legend-actions button {
+  &[aria-pressed='true'] {
+    border-color: #58b7d5;
+  }
+  &:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: 2px solid #58b7d5;
+    outline-offset: 2px;
+  }
+}
+
+.enso-series-legend .enso-series-item .enso-model-color {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 13px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 3px;
+}
+
+.enso-series-legend p.enso-legend-description {
+  margin: 8px 0 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.enso-series-legend p[role='status'] {
+  color: #f2cf89;
+}
+
+.enso-chart {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+// D3 crea los elementos SVG dinámicamente; no reciben los atributos
+// de encapsulación de Angular. Limitar estas reglas al módulo ENSO.
+:host ::ng-deep .enso-chart svg .enso-boxplot,
+:host ::ng-deep .enso-chart svg path[pointer-events='stroke'],
+:host ::ng-deep .enso-chart svg circle:has(> title) {
+  cursor: crosshair;
+}
+
+// Barra compacta: controles centralizados.
+.enso-toolbar {
+  gap: 8px 12px;
+  padding: 8px 14px;
+}
+.enso-control-group { gap: 4px; }
+.enso-legend-actions > button:only-child { flex: 1; width: 100%; }
+
+// Controles agrupados y centrados.
+.enso-toolbar {
+  justify-content: center;
+  align-items: stretch;
+  gap: 8px 16px;
+  padding: 7px 14px;
+}
+.enso-toolbar > .enso-control-group {
+  border: 1px solid var(--enso-border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.enso-toolbar .enso-control-label { text-align: center; }
+.enso-toolbar .enso-button-group { justify-content: center; }
+.enso-toolbar .enso-export-group { margin-left: 0; }
+.enso-series-legend div.enso-series-item { cursor: default; }
+@media (max-width: 600px) {
+  .enso-toolbar > .enso-control-group { width: 100%; box-sizing: border-box; }
+}
+
+// Panel lateral plegable: sin barra horizontal.
+.enso-content.settings-closed { grid-template-columns: minmax(0, 1fr); }
+.enso-legend[hidden] { display: none !important; }
+.enso-header-actions .enso-settings-toggle { width: auto; padding: 0 12px; font-size: 11px; white-space: nowrap; }
+.enso-legend .enso-toolbar { display: flex; flex-direction: column; align-items: stretch; padding: 0 0 12px; gap: 8px; border: 0; background: transparent; }
+.enso-legend .enso-toolbar > .enso-control-group { width: 100%; box-sizing: border-box; padding: 7px; }
+.enso-legend .enso-toolbar .enso-button-group { display: flex; flex-wrap: wrap; width: 100%; gap: 4px; }
+.enso-legend .enso-toolbar button { flex: 1 1 auto; padding: 6px 5px; font-size: 10px; }
+.enso-legend .enso-toolbar .enso-reset-button { flex-basis: 100%; }
+@media (min-width: 1001px) {
+  .enso-content { overflow: hidden; align-items: stretch; }
+  .enso-charts, .enso-legend { min-height: 0; overflow-y: auto; }
+  .enso-chart-card { flex-shrink: 0; box-sizing: border-box; }
+}
+
+// Panel izquierdo plegable; el gráfico recupera todo el ancho al cerrar.
+.enso-header > .enso-settings-toggle { flex: 0 0 36px; width: 36px; height: 36px; }
+.enso-header > .enso-brand { flex: 1; }
+.enso-content { grid-template-columns: 245px minmax(0, 1fr); }
+.enso-content.settings-closed { grid-template-columns: minmax(0, 1fr); }
+.enso-content > .enso-legend { box-sizing: border-box; min-width: 0; }
+@media (min-width: 1600px) { .enso-content:not(.settings-closed) { grid-template-columns: 270px minmax(0, 1fr); } }
+@media (min-width: 1001px) and (max-width: 1250px) { .enso-content:not(.settings-closed) { grid-template-columns: 225px minmax(0, 1fr); } }
+@media (max-width: 1000px) { .enso-content:not(.settings-closed) { grid-template-columns: minmax(0, 1fr); } }
+
+// Control de apertura en el propio panel izquierdo.
+.enso-settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.enso-settings-heading span { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #b9d5e8; }
+.enso-settings-heading .enso-settings-toggle, .enso-settings-rail .enso-settings-toggle { width: 32px; height: 32px; padding: 0; flex: 0 0 32px; }
+.enso-content.settings-closed { grid-template-columns: 34px minmax(0, 1fr); }
+.enso-settings-rail { display: flex; align-items: flex-start; justify-content: center; }
+@media (max-width: 1000px) { .enso-content.settings-closed { grid-template-columns: 34px minmax(0, 1fr); } }
+
+// Modelos agrupados y exportación debajo de la lista.
+.enso-models-panel {
+  flex-shrink: 0;
+  border: 1px solid var(--enso-border);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+.enso-models-panel .enso-model-list {
+  max-height: clamp(140px, 32dvh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+}
+.enso-models-panel .enso-model-item { flex-shrink: 0; }
+.enso-legend .enso-export-toolbar { flex-shrink: 0; padding: 0 0 12px; }
+.enso-models-panel .enso-legend-actions { display: flex; }
+.enso-models-panel .enso-legend-actions > button { width: 100%; }
+
+.enso-categories { flex-shrink:0; border:1px solid var(--enso-border); border-radius:6px; padding:8px; margin-bottom:8px; }
+.enso-categories h3,.enso-categories h4,.enso-categories p { text-align:center; margin:5px 0; }
+.enso-categories h3 { font-size:11px; color:#b9d5e8; }
+.enso-categories h4 { font-size:11px; margin-top:12px; }
+.enso-categories p { font-size:10px; color:#a1c5da; }
+.enso-category-row { display:grid; grid-template-columns:12px minmax(0,1fr) auto; align-items:center; gap:5px; padding:4px 0; font-size:9px; }
+.enso-category-row small { font-size:9px; white-space:nowrap; color:#b9d5e8; }
+.enso-category-swatch { width:12px; height:13px; border-radius:2px; }
+
+/* Tema global: mismo panel que el visor meteorológico. */
+.enso-legend {background:var(--ui-panel);scrollbar-color:var(--ui-scroll) transparent;}
+:host-context([data-theme='light']) {
+ --enso-background:#edf3f6; --enso-panel:#f5fafb; --enso-panel-light:#e1edf4; --enso-border:#b9cdd7;
+ --enso-text:#24394a; --enso-muted:#496575; --enso-primary:#bfd8ef; --enso-primary-hover:#a9cce9; --enso-success:#08774d; --enso-danger:#ad263c;
+ .enso-backdrop {background:rgba(220,233,239,.65);}
+ .enso-header,.enso-footer,.enso-information {background:#f8fbfc;}
+ .enso-brand h1,.enso-info-item strong,.enso-loading h3,.enso-icon-button,.enso-close-button {color:var(--ui-text);}
+ .enso-brand h1 span,.enso-institution,.enso-footer-version {color:var(--ui-accent);}
+ .enso-footer,.enso-footer-source,.enso-settings-heading span,.enso-categories h3,.enso-categories p,.enso-category-row small,.enso-member-count,.enso-member-note {color:var(--ui-muted);}
+ .enso-legend-header h3,.enso-series-legend h3,.enso-average-selector h3 {color:var(--ui-text);}
+ .enso-model-item,.enso-series-item,.enso-toolbar button,.enso-legend-actions button {background:var(--ui-control);color:var(--ui-text);border-color:var(--ui-border);}
+ .enso-model-item.selected {background:#e3eff6;color:var(--ui-text);border-color:#a9c7d9;}
+ .enso-model-item:hover,.enso-series-item:hover,.enso-toolbar button:hover,.enso-legend-actions button:hover {background:var(--ui-hover);color:var(--ui-text);}
+ .enso-toolbar button.active,.enso-legend-actions button.active,.enso-average-selector .enso-legend-actions button.active,.enso-window .sorian-theme-picker button[aria-pressed='true'] {background:var(--ui-active);color:var(--ui-active-text);border-color:var(--ui-accent);}
+ .enso-model-count,.enso-method-note {background:#e2edf3;color:var(--ui-muted);}
+ .enso-method-note strong {color:var(--ui-text);}
+ .enso-average-selector .enso-legend-description,.enso-series-legend p[role='status'] {color:#805218;}
+ .enso-line.observed,.enso-line.multimodel {border-top-color:#24394a;}
+ .enso-content,.enso-chart,.enso-loading,.enso-error {scrollbar-color:var(--ui-scroll) transparent;}
+ .enso-content::-webkit-scrollbar-track,.enso-chart::-webkit-scrollbar-track {background:#e6eef2;}
+ .enso-content::-webkit-scrollbar-thumb,.enso-chart::-webkit-scrollbar-thumb {background:var(--ui-scroll);}
+ .enso-error h3 {color:#ad263c;}
+ .enso-error p {background:#fff0f0;color:#8e2634;border-color:#e5b5bc;}
+}
+@media(max-width:600px) {.enso-header {flex-wrap:wrap;}.enso-header-actions {margin-left:auto;}}

@@ -1,6 +1,5 @@
 import json
-import re
-import sys
+import argparse
 import shutil
 from pathlib import Path
 
@@ -11,9 +10,7 @@ import numpy as np
 # 1. CONFIGURACION GENERAL
 # ============================================================
 
-ROOT = Path(__file__).resolve().parent.parent
-
-DATA = ROOT / "public" / "data"
+from config_wayra import obtener_rutas, ultima_ci
 
 MODELO = "mme"
 
@@ -32,40 +29,13 @@ ARCHIVOS = {
 # 2. DETECTAR PERIODO OPERATIVO
 # ============================================================
 
-def detectar_periodo():
-
-    periodos = sorted([
-
-        p.name
-        for p in DATA.iterdir()
-        if p.is_dir()
-        and re.fullmatch(r"\d{4}(0[1-9]|1[0-2])", p.name)
-
-    ])
-
-    if not periodos:
-        raise RuntimeError("No existen carpetas YYYYMM")
-
-    return periodos[-1]
-
-
-PERIODO = (
-    sys.argv[1]
-    if len(sys.argv) > 1
-    else detectar_periodo()
-)
-
-if not re.fullmatch(r"\d{4}(0[1-9]|1[0-2])", PERIODO):
-    raise ValueError("Periodo incorrecto. Utilizar YYYYMM")
-
-
-INPUT = DATA / PERIODO
-
-OUTPUT = INPUT / "binary"
-TEMP = INPUT / "binary_tmp"
-
-MANIFEST = INPUT / "manifest.json"
-CONFIG = DATA / "config.json"
+def configurar():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("periodo", nargs="?")
+    parser.add_argument("--activar", action="store_true")
+    args = parser.parse_args()
+    rutas = obtener_rutas(args.periodo or ultima_ci())
+    return args, rutas
 
 
 # ============================================================
@@ -662,6 +632,16 @@ def escribir_json(ruta, contenido):
 
 def main():
 
+    global PERIODO, INPUT, OUTPUT, TEMP, MANIFEST, CONFIG
+    args, rutas = configurar()
+    PERIODO = rutas["ci"]
+    INPUT = rutas["atmosferico"]
+    DESTINO = rutas["salida"]
+    OUTPUT = rutas["binary"]
+    TEMP = DESTINO / "binary_tmp"
+    MANIFEST = rutas["manifest"]
+    CONFIG = rutas["config"]
+
     print("=" * 70)
     print("WAYRA 2.0 - CONVERSION OPERATIVA MME")
     print("=" * 70)
@@ -786,7 +766,7 @@ def main():
 
     validar_binarios(manifest)
 
-    manifest_temp = INPUT / "manifest_new.json"
+    manifest_temp = DESTINO / "manifest_new.json"
 
     escribir_json(manifest_temp, manifest)
 
@@ -794,7 +774,7 @@ def main():
     # SUSTITUIR BINARIOS ANTERIORES
     # --------------------------------------------------------
 
-    backup = INPUT / "binary_backup"
+    backup = DESTINO / "binary_backup"
 
     if backup.exists():
 
@@ -828,13 +808,8 @@ def main():
     # ACTIVAR PERIODO OPERATIVO
     # --------------------------------------------------------
 
-    escribir_json(
-
-        CONFIG,
-
-        {"period": PERIODO}
-
-    )
+    if args.activar:
+        escribir_json(CONFIG, {"period": PERIODO})
 
     # --------------------------------------------------------
     # RESUMEN FINAL
@@ -861,7 +836,7 @@ def main():
     print("CONFIG:", CONFIG)
     print("SALIDA:", OUTPUT)
 
-    print("ESTADO: ACTIVADO")
+    print("ESTADO:", "ACTIVADO" if args.activar else "PREPARADO (config.json sin cambios)")
 
     print("=" * 70)
 

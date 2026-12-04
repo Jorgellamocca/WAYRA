@@ -1,4 +1,4 @@
-# ============================================================
+﻿# ============================================================
 # WAYRA 2.0 - SENAMHI
 # OPTIMIZACION DE CAPAS GEOGRAFICAS
 # GeoJSON -> TopoJSON
@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 
 $ROOT = Split-Path -Parent $PSScriptRoot
 
-$ORIGEN = "C:\Users\USER\PycharmProjects\PythonProject\WINDY\SHAPE\JSON"
+$ORIGEN = "F:\SMN\SORIAN\SHAPE\JSON"
 
 $DESTINO = Join-Path $ROOT "public\maps\peru"
 

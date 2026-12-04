@@ -1,5 +1,5 @@
 /* =========================================================
-   WAYRA 2.0 - SENAMHI
+   SORIAN 2.0 - SENAMHI
    INTERFAZ GRAFICA
    ========================================================= */
 
@@ -811,7 +811,7 @@ input[type="number"] {
   }
 
 }
-/* WAYRA - selector doble de escala */
+/* SORIAN - selector doble de escala */
 .dual-range { position: relative; height: 26px; margin: 5px 8px 0; }
 .range-track, .range-selected { position: absolute; top: 11px; height: 4px; border-radius: 4px; }
 .range-track { left: 0; right: 0; background: #526573; }
@@ -823,3 +823,80 @@ input[type="number"] {
 .range-disabled { opacity: .5; }
 .range-footer { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 10px; color: #b9d7dc; }
 .range-footer button { color: #e4f2ee; background: #244c50; border: 1px solid #527777; border-radius: 4px; padding: 3px 6px; font-size: 10px; cursor: pointer; }
+
+/* =========================================================
+   MODULO ENSO - BOTON DE ACCESO
+   ========================================================= */
+.panel .enso-launch-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, #123b50, #16495b);
+  border: 1px solid #287d98;
+  border-radius: 7px;
+  color: #e3f5fc;
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.panel .enso-launch-button:hover {
+  background: linear-gradient(135deg, #17536c, #1b6478);
+  border-color: #55c6e9;
+  box-shadow: 0 0 12px rgba(45, 166, 204, .20);
+}
+.enso-launch-icon {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  color: #72d2ed;
+}
+.enso-launch-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 5px;
+}
+.enso-launch-text strong {
+  color: #e9f8ff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+.enso-launch-text small {
+  color: #a0c7da;
+  font-size: 10px;
+  font-weight: 400;
+}
+.enso-launch-arrow {
+  color: #7dd3e9;
+  font-size: 24px;
+  line-height: 1;
+}
+.panel .enso-launch-button:focus-visible {
+  outline: 2px solid #72d2ed;
+  outline-offset: 2px;
+}
+
+/* Apariencia compartida con ENSO */
+.wayra,.viewer {background:var(--ui-bg);color:var(--ui-text);}
+.panel {background:var(--ui-panel);border-color:var(--ui-border);scrollbar-color:var(--ui-scroll) transparent;backdrop-filter:blur(12px);}
+:host-context([data-theme='light']) {
+ .panel,.panel button,.brand h1,.month-name,.range-label b,.legend-title,.loading,.navigation button {color:var(--ui-text);}
+ .institution,.subtitle,.panel h3,.small-note,.month-lead,.check-row,.range-label,.reading,.status,.surface-label,.legend-ticks,.statistics,.range-footer,.credits {color:var(--ui-muted);}
+ .panel section {border-color:var(--ui-border);}
+ .panel button,.surface-label,.advanced,.reading,.status,.range-footer button {background:var(--ui-control);border-color:var(--ui-border);}
+ .panel button:hover,.navigation button:hover {background:var(--ui-hover);}
+ .panel button.active,.forecast-months button.active,.panel button[aria-pressed='true'] {background:var(--ui-active);color:var(--ui-active-text);border-color:var(--ui-accent);}
+ .forecast-months button.active .month-lead,.forecast-months button.active .month-name {color:var(--ui-active-text);}
+ .legend,.loading,.navigation button {background:var(--ui-surface);border-color:var(--ui-border);}
+ .panel .enso-launch-button {background:#d5e8f4;border-color:#8eb7d3;}
+ .enso-launch-text strong,.enso-launch-text small,.enso-launch-icon,.enso-launch-arrow {color:#0754a3;}
+ .check-row input,.panel input {accent-color:var(--ui-accent);}
+ .panel input:not([type='range']):not([type='checkbox']) {background:var(--ui-surface);color:var(--ui-text);border-color:var(--ui-border);}
+ .range-selected {background:var(--ui-accent);}
+}
