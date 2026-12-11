@@ -900,3 +900,236 @@ input[type="number"] {
  .panel input:not([type='range']):not([type='checkbox']) {background:var(--ui-surface);color:var(--ui-text);border-color:var(--ui-border);}
  .range-selected {background:var(--ui-accent);}
 }
+
+
+
+/* FASE 3: panel independiente y ajuste del dominio plano. */
+.wayra {
+  --panel-width: 255px;
+  --panel-edge: 10px;
+  --map-left: calc(var(--panel-width) + 2 * var(--panel-edge));
+}
+.panel { box-sizing: border-box; width: var(--panel-width); }
+.panel-toggle {
+  position: absolute;
+  top: var(--panel-edge);
+  left: calc(var(--map-left) + 4px);
+  z-index: 25;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.panel-toggle:hover { background: var(--ui-hover); }
+.panel-hidden { --map-left: 0px; }
+.panel-hidden .panel { visibility: hidden; pointer-events: none; }
+.panel-hidden .panel-toggle { left: var(--panel-edge); }
+/* 3D conserva su visualizador original; 2D utiliza el área libre. */
+.flat-view .viewer { left: var(--map-left); }
+.field-title { left: calc(var(--map-left) + 46px); }
+.loading { left: calc(50% + var(--map-left) / 2); max-width: calc(100% - var(--map-left) - 24px); box-sizing: border-box; }
+.legend { box-sizing: border-box; max-width: calc(100% - var(--map-left) - 20px); }
+@media (max-width: 900px) { .wayra { --panel-width: 220px; } }
+@media (max-width: 600px) {
+  .wayra { --panel-width: 185px; --panel-edge: 5px; }
+  .panel-toggle { width: 28px; height: 28px; }
+  .field-title { left: calc(var(--map-left) + 34px); }
+  /* En pantallas estrechas el panel se superpone para no reducir el mapa a una franja. */
+  .flat-view .viewer { left: 0; }
+}
+
+/* FASE 4: selección de proyección junto al zoom. */
+.navigation .navigation-divider {
+  height: 1px;
+  margin: 3px 2px;
+  background: var(--ui-border);
+}
+.navigation button.projection-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 45px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+  border-color: var(--ui-border);
+}
+.navigation .projection-button svg { width: 21px; height: 21px; flex-shrink: 0; }
+.navigation button.projection-button:hover { background: var(--ui-hover); }
+.navigation button.projection-button.active {
+  background: var(--ui-active);
+  color: var(--ui-active-text);
+  border-color: var(--ui-accent);
+}
+.navigation button.projection-button:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+@media (max-width: 700px) {
+  .navigation button.projection-button { height: 37px; font-size: 9px; }
+  .navigation .projection-button svg { width: 17px; height: 17px; }
+}
+
+/* FASE 5: título centrado sobre el visualizador 3D y simbología Niño. */
+.wayra:not(.flat-view) .field-title {
+  left: 0;
+  right: 0;
+}
+:host-context([data-theme='light']) .wayra:not(.flat-view) .field-title {
+  text-shadow: none;
+  .field-name { color: #203746; }
+  .forecast-date { color: #27664e; }
+  .field-subtitle { color: #526675; }
+}
+.nino-line {
+  display: inline-block;
+  width: 13px;
+  border-top: 1.5px solid;
+  vertical-align: middle;
+  margin-right: 3px;
+}
+.nino-line.nino-dotted { border-top-style: dotted; }
+
+/* FASE 6: controles inferiores flotantes. */
+.wayra { --dock-height: 66px; }
+.panel { bottom: calc(var(--dock-height) + 38px); }
+.bottom-dock { position:absolute; z-index:21; left:10px; right:10px; bottom:25px; display:flex; align-items:stretch; gap:10px; height:var(--dock-height); }
+.bottom-dock .legend, .forecast-dock { position:relative; inset:auto; margin:0; box-sizing:border-box; max-width:none; border:1px solid var(--ui-border); border-radius:22px; background:var(--ui-surface); backdrop-filter:blur(12px); box-shadow:0 3px 12px #0002; color:var(--ui-text); }
+.bottom-dock .legend { display:flex; align-items:center; gap:12px; flex:0 1 360px; width:auto; min-width:0; padding:8px 15px; }
+.legend-unit { flex:none; padding:5px 8px; border:1px solid var(--ui-border); border-radius:6px; background:var(--ui-control); color:var(--ui-active-text); font-weight:700; cursor:pointer; }
+.legend-unit span { display:block; font-size:10px; }
+.legend-scale { flex:1; min-width:0; padding-top:10px; }
+.interactive-colorbar { position:relative; height:14px; border-radius:5px; }
+.color-marker { position:absolute; top:-4px; height:22px; width:4px; border:1px solid #526675; background:white; border-radius:2px; transform:translateX(-50%); pointer-events:none; }
+.marker-value { position:absolute; bottom:23px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:10px; font-weight:700; background:var(--ui-surface); color:var(--ui-text); padding:2px 4px; border-radius:4px; }
+.color-probe { position:absolute; inset:-5px 0; width:100%; height:24px; margin:0; opacity:0; cursor:ew-resize; touch-action:none; }
+.interactive-colorbar:focus-within { outline:2px solid var(--ui-accent); }
+.palette-popover { position:absolute; bottom:calc(100% + 8px); left:0; width:min(340px,90vw); padding:12px; background:var(--ui-surface); border:1px solid var(--ui-border); border-radius:12px; box-shadow:0 3px 12px #0003; }
+.forecast-dock { flex:1; min-width:0; display:flex; align-items:center; gap:5px; padding:7px 10px; }
+.forecast-dock button { cursor:pointer; color:var(--ui-text); background:var(--ui-control); border:1px solid var(--ui-border); }
+.dock-play { flex:none; width:38px; height:38px; border-radius:50%; color:var(--ui-active-text)!important; }
+.dock-month { flex:1; min-width:0; height:100%; border-radius:9px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:2px; font-size:12px; }
+.dock-month span { font-size:10px; }
+.forecast-dock button.active { background:var(--ui-active); color:var(--ui-active-text); border-color:var(--ui-accent); }
+@media(max-width:700px) { .wayra { --dock-height:112px; } .bottom-dock { flex-direction:column; gap:5px; } .bottom-dock .legend { flex:1; width:100%; padding:5px 15px; } .forecast-dock { flex:1; padding:4px; gap:3px; } .dock-month { font-size:10px; } .dock-play { width:30px; height:30px; } }
+
+
+/* FASE 7: acceso ENSO destacado, gradiente decorativo oceánico-térmico. */
+.panel .enso-launch-button,
+:host-context([data-theme='light']) .panel .enso-launch-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 68px;
+  gap: 9px;
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 1px solid #527c99;
+  background: #124e8c;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(12, 48, 79, .23);
+  transition: box-shadow .2s ease, border-color .2s ease;
+}
+.panel .enso-launch-button::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -2;
+  background: linear-gradient(110deg, #124e8c, #08768c, #8c632b, #a43b32, #124e8c);
+  background-size: 250% 100%;
+  animation: enso-ocean-flow 10s ease-in-out infinite;
+  pointer-events: none;
+}
+.enso-launch-wave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  color: #fff;
+  opacity: .19;
+  pointer-events: none;
+}
+.panel .enso-launch-button .enso-launch-icon,
+.panel .enso-launch-button .enso-launch-arrow,
+.panel .enso-launch-button .enso-launch-text strong,
+.panel .enso-launch-button .enso-launch-text small {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.55);
+}
+.panel .enso-launch-button .enso-launch-icon { width: 27px; height: 27px; }
+.panel .enso-launch-button .enso-launch-text strong { font-size: 12px; font-weight: 800; letter-spacing: .65px; }
+.panel .enso-launch-button .enso-launch-text small { font-size: 10px; }
+.panel .enso-launch-button:not(:disabled):hover { border-color: #a7d9ee; box-shadow: 0 3px 14px rgba(24,124,172,.4); }
+.panel .enso-launch-button:disabled { opacity: .55; cursor: not-allowed; }
+.panel .enso-launch-button:disabled::before,
+.panel-hidden .enso-launch-button::before { animation-play-state: paused; }
+@keyframes enso-ocean-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel .enso-launch-button::before { animation: none; }
+}
+
+/* FASE 8: información institucional y controles avanzados compactos. */
+.panel summary { color: var(--ui-text); margin-top: 5px; }
+.panel .institutional-info { font-size: 11px; line-height: 1.45; color: var(--ui-muted); overflow-wrap: anywhere; }
+.institutional-info p { margin: 3px 0; }
+.institutional-info .source-name { font-weight: 700; color: var(--ui-text); }
+.institutional-info h3:not(:first-child) { margin-top: 13px; }
+.institutional-info .update-note { margin-top: 9px; }
+.institutional-info a { color: var(--ui-active-text); text-decoration: underline; text-underline-offset: 2px; }
+.institutional-info a:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.palette-popover .range-label { color: var(--ui-text); }
+.palette-popover input[type="range"] { accent-color: var(--ui-accent); max-width: 100%; }
+
+/* FASE 9: interfaz táctil; escritorio sin cambios. */
+.mobile-scrim,.mobile-enso { display:none; }
+@media(max-width:1023px) {
+ .wayra { --panel-width:min(320px, calc(100vw - 64px)); --panel-edge:8px; --map-left:0px; --dock-height:126px; }
+ .flat-view .viewer { left:0; }
+ .panel { top:8px; bottom:8px; left:8px; padding:14px; z-index:24; overscroll-behavior:contain; touch-action:pan-y; }
+ .panel-toggle,.panel-hidden .panel-toggle { left:8px; top:8px; width:44px; height:44px; z-index:26; }
+ .wayra:not(.panel-hidden) .panel-toggle { left:calc(var(--panel-width) + 12px); }
+ .mobile-scrim { display:block; position:absolute; inset:0; z-index:23; border:0; border-radius:0; background:#0006; }
+ .panel button { min-height:44px; font-size:12px; }
+ .panel h3,.panel .check-row,.panel summary { font-size:12px; }
+ .panel .check-row { min-height:40px; }
+ .panel .check-row input { width:20px; height:20px; }
+ .panel .brand h1 { font-size:23px; }
+ .panel .subtitle { font-size:12px; }
+ .panel .sorian-theme-picker button { width:44px; height:44px; }
+ .wayra .field-title,.wayra:not(.flat-view) .field-title { top:10px; left:58px; right:58px; }
+ .field-name { font-size:clamp(13px,3.5vw,19px); }
+ .forecast-date { font-size:14px; }
+ .field-subtitle { font-size:11px; }
+ .navigation { top:82px; right:8px; gap:4px; }
+ .navigation button,.navigation button.projection-button { width:44px; height:44px; }
+ .bottom-dock { left:8px; right:8px; bottom:calc(24px + env(safe-area-inset-bottom,0px)); height:auto; flex-direction:column; gap:5px; }
+ .bottom-dock .legend { flex:none; width:100%; min-height:58px; padding:6px 14px; border-radius:12px; }
+ .legend-unit { min-height:44px; color:var(--ui-text); }
+ .legend-ticks { font-size:9px; }
+ .color-probe { height:44px; inset:-15px 0; }
+ .palette-popover { width:min(340px,calc(100vw - 16px)); max-height:45dvh; overflow-y:auto; }
+ .forecast-dock { flex:none; height:56px; padding:4px; gap:3px; border-radius:12px; overflow-x:auto; }
+ .dock-play { width:44px; height:44px; color:var(--ui-text)!important; }
+ .dock-month { flex:1 0 38px; font-size:10px; min-height:44px; }
+ .dock-month span { font-size:9px; }
+ .mobile-enso { display:block; position:absolute; z-index:21; left:8px; bottom:calc(158px + env(safe-area-inset-bottom,0px)); min-height:44px; padding:8px 14px; background:linear-gradient(110deg,#124e8c,#08768c,#a43b32); color:white; font-weight:700; border-radius:10px; }
+ .credits { bottom:calc(5px + env(safe-area-inset-bottom,0px)); left:8px; right:8px; text-align:center; font-size:8px; }
+ .loading { left:50%; max-width:85%; }
+}
+@media(max-width:1023px) and (max-height:500px) {
+ .bottom-dock { flex-direction:row; }
+ .bottom-dock .legend { flex:0 1 40%; min-width:0; }
+ .forecast-dock { flex:1; }
+ .navigation { top:65px; gap:2px; }
+ .navigation button,.navigation button.projection-button { height:36px; }
+ .mobile-enso { bottom:94px; }
+}

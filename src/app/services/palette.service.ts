@@ -402,6 +402,22 @@ export class PaletteService {
   // INTERPOLACION DE COLORES
   // ==========================================================
 
+  fillColors(values: Float32Array, palette: Palette, out: Uint8ClampedArray): void {
+    const {min,max,colors} = palette;
+    const rgb = colors.map(c => this.hexToRgb(c));
+    if (rgb.length < 2 || max <= min) { out.fill(0); return; }
+    for (let i=0; i<values.length; i++) {
+      const k=i*4, value=values[i];
+      if (!Number.isFinite(value)) { out[k]=out[k+1]=out[k+2]=out[k+3]=0; continue; }
+      const pos=Math.max(0,Math.min(1,(value-min)/(max-min)))*(rgb.length-1);
+      const j=Math.floor(pos), f=pos-j, c=rgb[j], d=rgb[Math.min(j+1,rgb.length-1)];
+      out[k]=Math.round(c[0]+(d[0]-c[0])*f);
+      out[k+1]=Math.round(c[1]+(d[1]-c[1])*f);
+      out[k+2]=Math.round(c[2]+(d[2]-c[2])*f);
+      out[k+3]=255;
+    }
+  }
+
   getColor(
     value: number,
     palette: Palette

@@ -3,7 +3,17 @@ export class TopographicEngine {
   private overlay = document.createElement('canvas');
   private readonly levels = [1000, 925, 850];
 
+  private pending = new Map<number, Promise<void>>();
   async load(level: number | null): Promise<void> {
+    if (level === null || !this.levels.includes(level) || this.masks.has(level)) return;
+    let task = this.pending.get(level);
+    if (!task) {
+      task = this.loadMask(level).finally(() => this.pending.delete(level));
+      this.pending.set(level, task);
+    }
+    await task;
+  }
+  private async loadMask(level: number): Promise<void> {
     if (level === null || !this.levels.includes(level) || this.masks.has(level)) return;
     const image = new Image();
     image.src = `maps/masks/mask_${level}.png`;

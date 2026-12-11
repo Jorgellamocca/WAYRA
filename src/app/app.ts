@@ -79,12 +79,35 @@ export class App implements AfterViewInit, OnDestroy {
   >;
 
   private texture?: THREE.CanvasTexture;
+  private textureCache = new Map<string, THREE.CanvasTexture>();
+  private prefetchTimer?: ReturnType<typeof setTimeout>;
+  private windKey = '';
+  private borderRevision = 0;
+  private lastPointerTime = 0;
+  private schedulePrefetch(id: number): void {
+    clearTimeout(this.prefetchTimer);
+    const model = this.model(), family = this.family(), type = this.type();
+    const month = this.month(), level = this.level(), variable = this.variable();
+    const [u, v] = this.windVariables();
+    const datasets = this.datasets().filter(d => d.model === model && d.family === family && d.type === type);
+    const jobs = datasets.flatMap(d => d.files.filter(f => f.level === level &&
+      (f.month === month || [variable, u, v].includes(d.variable)))
+      .map(f => ({d, f, priority: [variable, u, v].includes(d.variable) ? Math.abs(f.month-month) : 10})));
+    jobs.sort((a,b) => a.priority-b.priority);
+    this.prefetchTimer = setTimeout(async () => {
+      for (const {d,f} of jobs) {
+        if (this.destroyed || id !== this.requestId) break;
+        try { await this.climate.loadField(model,family,type,d.variable,f.month,f.level); } catch { /* optional prefetch */ }
+        await new Promise<void>(resolve => setTimeout(resolve, 30));
+      }
+    }, 250);
+  }
   private satelliteTexture?: THREE.Texture;
   private satellite?: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
 
   private async loadSatellite(): Promise<void> {
     const loader = new THREE.TextureLoader();
-    const files = this.renderer.capabilities.maxTextureSize >= 8192
+    const files = !this.mobileDevice && this.renderer.capabilities.maxTextureSize >= 8192
       ? ['earth_8k.jpg', 'earth.jpg'] : ['earth.jpg'];
     for (const file of files) {
       try {
@@ -182,6 +205,17 @@ export class App implements AfterViewInit, OnDestroy {
   // ==================================================
 
   mode = signal<'2D' | '3D'>('3D');
+  private readonly mobileDevice = window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches;
+  panelHidden = signal(window.matchMedia("(max-width: 1023px)").matches);
+
+  togglePanel(): void {
+    this.panelHidden.update(hidden => !hidden);
+  }
+
+  private flatGlobalDistance(aspect = this.camera.aspect): number {
+    const fov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
+    return Math.max(1 / fov, 2 / (Math.max(aspect, 0.001) * fov));
+  }
 
   status = signal('Inicializando SORIAN...');
 
@@ -210,9 +244,7 @@ export class App implements AfterViewInit, OnDestroy {
   showBorders = signal(true);
   readonly ninoRegions = NINO_REGIONS;
   private ninoEngine = new NinoEngine();
-  activeNino = signal<string[]>(
-  NINO_REGIONS.map(region => region.id)
-  );
+  activeNino = signal<string[]>(['12', '34']);
 
   toggleNino(id: string): void {
     this.activeNino.update(ids => ids.includes(id)
@@ -505,6 +537,15 @@ export class App implements AfterViewInit, OnDestroy {
     this.changeRange(String(Number(min.toFixed(6))), String(Number(max.toFixed(6))));
   }
 
+  rangeOpen = signal(false);
+  private probeValue = signal<number | null>(null);
+  markerReading = computed(() => Math.max(this.minimum(), Math.min(this.maximum(), this.probeValue() ?? (this.minimum() + this.maximum()) / 2)));
+  markerPercent = computed(() => 100 * (this.markerReading() - this.minimum()) / Math.max(1e-9, this.maximum() - this.minimum()));
+  setMarker(value: string): void {
+    const n = Number(value);
+    if (Number.isFinite(n)) this.probeValue.set(n);
+  }
+
   legendGradient = computed(() =>
 
     `linear-gradient(to right, ${
@@ -577,7 +618,7 @@ export class App implements AfterViewInit, OnDestroy {
     });
 
     this.renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 2)
+      Math.min(window.devicePixelRatio, this.mobileDevice ? 1.25 : 2)
     );
 
     this.renderer.setSize(
@@ -664,6 +705,7 @@ export class App implements AfterViewInit, OnDestroy {
       this.rasterEngine.setLand(topology);
       void this.loadSatellite();
 
+      this.borderRevision++;
       this.borders = mesh(
 
         topology,
@@ -829,70 +871,33 @@ export class App implements AfterViewInit, OnDestroy {
   // PROYECCIÓN GEOGRÁFICA A PANTALLA
   // ==================================================
 
-  private projectPoint(
+  private windWidthPx = 1;
+  private windHeightPx = 1;
+  private windViewProjection = new THREE.Matrix4();
+  private windProjectVector = new THREE.Vector3();
+  private windFlat = false;
 
-    lon: number,
+  private refreshWindMatrix(): void {
+    this.windFlat = this.mode() === '2D';
+    this.windViewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+  }
 
-    lat: number
-
-  ): { x: number; y: number } | null {
-
-    const width =
-      this.viewer.nativeElement.clientWidth;
-
-    const height =
-      this.viewer.nativeElement.clientHeight;
-
-    let point: THREE.Vector3;
-
-    if (this.mode() === '3D') {
-
-      point = this.lonLatToVector(lon, lat);
-
-      const towardCamera = this.camera.position
-
-        .clone()
-
-        .sub(point);
-
-      if (point.dot(towardCamera) <= 0) {
-
-        return null;
-
-      }
-
-    } else {
-
+  private projectPoint(lon: number, lat: number): { x: number; y: number } | null {
+    const point = this.windProjectVector;
+    if (this.windFlat) {
       lon = ((lon % 360) + 360) % 360;
-
-      point = new THREE.Vector3(
-
-        lon / 360 * 4 - 2,
-
-        lat / 90,
-
-        0
-
-      );
-
+      point.set(lon / 360 * 4 - 2, lat / 90, 0);
+    } else {
+      const phi = lat * Math.PI / 180;
+      const theta = lon * Math.PI / 180;
+      const c = Math.cos(phi);
+      point.set(c * Math.cos(theta), Math.sin(phi), -c * Math.sin(theta));
+      if (point.dot(this.camera.position) - point.lengthSq() <= 0) return null;
     }
-
-    point.project(this.camera);
-
-    if (point.z < -1 || point.z > 1) {
-
-      return null;
-
-    }
-
-    return {
-
-      x: (point.x + 1) * width / 2,
-
-      y: (1 - point.y) * height / 2
-
-    };
-
+    point.applyMatrix4(this.windViewProjection);
+    if (point.z < -1 || point.z > 1) return null;
+    return { x: (point.x + 1) * this.windWidthPx / 2,
+             y: (1 - point.y) * this.windHeightPx / 2 };
   }
 
   // ==================================================
@@ -1038,6 +1043,9 @@ export class App implements AfterViewInit, OnDestroy {
       this.viewer.nativeElement.clientHeight;
 
     if (!width || !height) return;
+    this.windWidthPx = width;
+    this.windHeightPx = height;
+    this.refreshWindMatrix();
 
     let visibleArea = 0;
 
@@ -1079,11 +1087,11 @@ export class App implements AfterViewInit, OnDestroy {
 
       project: (lon, lat) =>
 
-        this.topography.visible(this.level(), lon, lat) ? this.projectPoint(lon, lat) : null,
+        this.topography.visible(this.currentField?.file.level ?? null, lon, lat) ? this.projectPoint(lon, lat) : null,
 
       inverse: (x, y) =>
 
-        (() => { const p = this.inversePoint(x, y); return p && this.topography.visible(this.level(), p.lon, p.lat) ? p : null; })()
+        (() => { const p = this.inversePoint(x, y); return p && this.topography.visible(this.currentField?.file.level ?? null, p.lon, p.lat) ? p : null; })()
 
     });
 
@@ -1163,9 +1171,21 @@ export class App implements AfterViewInit, OnDestroy {
 
     if (!this.surface) return;
 
-    const width = Math.min(4096, this.renderer.capabilities.maxTextureSize);
+    const width = Math.min(this.mobileDevice ? 2048 : 4096, this.renderer.capabilities.maxTextureSize);
     const height = width / 2;
 
+    const fieldKey = this.currentField ? [this.currentField.dataset.model, this.currentField.dataset.family,
+      this.currentField.dataset.type, this.currentField.dataset.variable, this.currentField.file.path,
+      this.currentField.file.month, this.currentField.file.level] : null;
+    const key = JSON.stringify([this.period(), fieldKey, width, this.borderRevision, this.minimum(),
+      this.maximum(), this.colors(), this.opacity(), this.showBorders(), this.showContours(), this.activeNino()]);
+    const cached = this.textureCache.get(key);
+    if (cached) {
+      this.textureCache.delete(key); this.textureCache.set(key, cached);
+      this.texture = cached; this.surface.material.map = cached;
+      this.surface.material.needsUpdate = true;
+      return;
+    }
     const canvas = document.createElement('canvas');
 
     canvas.width = width;
@@ -1212,19 +1232,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       };
 
-      for (let i = 0; i < field.values.length; i++) {
-
-        const rgba = this.palettes.getColor(
-
-          field.values[i],
-
-          palette
-
-        );
-
-        image.data.set(rgba, i * 4);
-
-      }
+      this.palettes.fillColors(field.values, palette, image.data);
 
       rasterCtx.putImageData(image, 0, 0);
 
@@ -1335,7 +1343,6 @@ export class App implements AfterViewInit, OnDestroy {
 
     texture.generateMipmaps = false;
 
-    const old = this.texture;
 
     this.texture = texture;
 
@@ -1343,7 +1350,13 @@ export class App implements AfterViewInit, OnDestroy {
 
     this.surface.material.needsUpdate = true;
 
-    old?.dispose();
+    this.textureCache.set(key, texture);
+    while (this.textureCache.size > (this.mobileDevice ? 2 : 4)) {
+      const oldest = this.textureCache.keys().next().value;
+      if (oldest === undefined) break;
+      this.textureCache.get(oldest)?.dispose();
+      this.textureCache.delete(oldest);
+    }
 
   }
 
@@ -1361,7 +1374,8 @@ export class App implements AfterViewInit, OnDestroy {
 
       this.currentField = undefined;
 
-      this.windEngine.clearData();
+      this.windKey = '';
+    this.windEngine.clearData();
 
       this.loading.set(false);
 
@@ -1439,7 +1453,8 @@ export class App implements AfterViewInit, OnDestroy {
 
       this.currentField = undefined;
 
-      this.windEngine.clearData();
+      this.windKey = '';
+    this.windEngine.clearData();
 
       this.loading.set(false);
 
@@ -1462,8 +1477,6 @@ export class App implements AfterViewInit, OnDestroy {
       this.month.set(months[0]);
 
     }
-
-    this.configurePalette();
 
     await this.loadField();
 
@@ -1729,15 +1742,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     );
 
-    this.currentField = undefined;
-
-    this.windEngine.clearData();
-
-    this.fieldStats.set('');
-
+    clearTimeout(this.prefetchTimer);
     this.cursorText.set('');
-
-    this.updateTexture();
 
     try {
 
@@ -1814,6 +1820,8 @@ export class App implements AfterViewInit, OnDestroy {
 
         }
 
+        const windKey = JSON.stringify([this.period(),u.file.path,v.file.path,this.level()]);
+        if (this.windKey !== windKey) {
         this.camera.updateMatrixWorld();
 
         this.updateWindProjection();
@@ -1849,6 +1857,8 @@ export class App implements AfterViewInit, OnDestroy {
         });
 
         this.applyWindConfig();
+        this.windKey = windKey;
+        }
 
         if (variable === 'wind_speed') {
 
@@ -1868,7 +1878,9 @@ export class App implements AfterViewInit, OnDestroy {
 
       } else {
 
-        this.windEngine.clearData();
+        this.windKey = '';
+    this.windEngine.clearData();
+        this.windKey = '';
 
         if (
 
@@ -1930,7 +1942,9 @@ export class App implements AfterViewInit, OnDestroy {
 
       }
 
+      this.configurePalette();
       this.updateTexture();
+      this.schedulePrefetch(id);
 
       this.status.set(
 
@@ -1956,6 +1970,11 @@ export class App implements AfterViewInit, OnDestroy {
 
       ) return;
 
+      this.currentField = undefined;
+      this.windKey = '';
+    this.windEngine.clearData(); this.windKey = '';
+      this.fieldName.set('Sin datos'); this.units.set(''); this.fieldStats.set('');
+      this.updateTexture();
       this.status.set(String(error));
 
       console.error(error);
@@ -1992,7 +2011,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       density: this.windDensity(),
 
-      spacing: this.windSpacing(),
+      spacing: this.mobileDevice && this.windAutoDensity() ? Math.max(30, this.windSpacing()) : this.windSpacing(),
 
       width: this.windWidth(),
 
@@ -2241,7 +2260,7 @@ export class App implements AfterViewInit, OnDestroy {
 
   ): void {
 
-    if (!minValue.trim() || !maxValue.trim()) return;
+    if (this.loading() || !minValue.trim() || !maxValue.trim()) return;
 
     const min = Number(minValue);
 
@@ -2281,6 +2300,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   resetPalette(): void {
+    if (this.loading()) return;
 
     this.customRanges.delete(this.rangeKey());
 
@@ -2308,6 +2328,10 @@ export class App implements AfterViewInit, OnDestroy {
 
   ): void => {
 
+    if (this.loading()) return;
+    const now = performance.now();
+    if (now - this.lastPointerTime < 33) return;
+    this.lastPointerTime = now;
     const rect = this.renderer.domElement
 
       .getBoundingClientRect();
@@ -2357,6 +2381,7 @@ export class App implements AfterViewInit, OnDestroy {
 
       );
 
+      this.probeValue.set(value !== null && Number.isFinite(value) ? value : null);
       if (value !== null) {
 
         text +=
@@ -2550,6 +2575,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     if (this.mode() === '3D') {
 
+      this.controls.touches.ONE = THREE.TOUCH.ROTATE;
+      this.controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
       this.controls.enableRotate = true;
 
       this.controls.enablePan = false;
@@ -2564,6 +2591,8 @@ export class App implements AfterViewInit, OnDestroy {
 
     } else {
 
+      this.controls.touches.ONE = THREE.TOUCH.PAN;
+      this.controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
       this.controls.enableRotate = false;
 
       this.controls.enablePan = true;
@@ -2574,19 +2603,7 @@ export class App implements AfterViewInit, OnDestroy {
 
         THREE.MOUSE.PAN;
 
-      const fov = Math.tan(
-
-        THREE.MathUtils.degToRad(21)
-
-      );
-
-      const distance = Math.max(
-
-        1.05 / fov,
-
-        2.1 / (this.camera.aspect * fov)
-
-      );
+      const distance = this.flatGlobalDistance();
 
       this.camera.position.set(0, 0, distance);
 
@@ -2644,8 +2661,17 @@ export class App implements AfterViewInit, OnDestroy {
 
     if (!width || !height) return;
 
-    this.camera.aspect = width / height;
+    // Preserve regional zoom and pan; refit only the global 2D view.
+    const oldGlobalDistance = this.flatGlobalDistance();
+    const wasGlobal = this.mode() === '2D' &&
+      this.controls.target.lengthSq() < 1e-8 &&
+      Math.abs(this.camera.position.z - oldGlobalDistance) < 0.001;
 
+    this.camera.aspect = width / height;
+    if (wasGlobal) {
+      this.camera.position.set(0, 0, this.flatGlobalDistance());
+      this.controls.update();
+    }
     this.camera.updateProjectionMatrix();
 
     this.renderer.setSize(width, height);
@@ -2681,6 +2707,8 @@ export class App implements AfterViewInit, OnDestroy {
     this.controls.update();
 
     this.camera.updateMatrixWorld();
+
+    this.refreshWindMatrix();
 
     // Actualizar y dibujar las partículas.
 
@@ -2727,8 +2755,6 @@ export class App implements AfterViewInit, OnDestroy {
   // ==================================================
 
   private clearEarth(): void {
-
-    this.texture?.dispose();
 
     this.texture = undefined;
 
@@ -2780,6 +2806,9 @@ export class App implements AfterViewInit, OnDestroy {
     );
 
     this.clearEarth();
+    clearTimeout(this.prefetchTimer);
+    for (const texture of this.textureCache.values()) texture.dispose();
+    this.textureCache.clear();
 
     this.satelliteTexture?.dispose();
     this.renderer?.dispose();

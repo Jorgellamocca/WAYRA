@@ -138,7 +138,7 @@ export class ClimateDataService {
 
   private pending = new Map<string, Promise<Float32Array>>();
 
-  private readonly maxCache = 24;
+  private readonly maxCache = 128;
 
 
   // ==========================================================

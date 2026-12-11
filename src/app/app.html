@@ -1,8 +1,22 @@
-<div class="wayra">
+<div class="wayra" [class.panel-hidden]="panelHidden()" [class.flat-view]="mode() === '2D'">
 
   <div class="viewer" #viewer></div>
 
-  <aside class="panel">
+  <button type="button" class="panel-toggle"
+    [attr.aria-expanded]="!panelHidden()" aria-controls="sorian-panel"
+    [attr.aria-label]="panelHidden() ? 'Mostrar panel lateral' : 'Ocultar panel lateral'"
+    [title]="panelHidden() ? 'Mostrar panel lateral' : 'Ocultar panel lateral'"
+    (click)="togglePanel()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2"/>
+      <path d="M9 4v16"/>
+      <path [attr.d]="panelHidden() ? 'M13 9l3 3-3 3' : 'M16 9l-3 3 3 3'"/>
+    </svg>
+  </button>
+
+  @if (!panelHidden()) { <button type="button" class="mobile-scrim" aria-label="Cerrar panel" (click)="togglePanel()"></button> }
+  <button type="button" class="mobile-enso" [disabled]="!ensoAvailable()" (click)="openEnso()">Predicción ENSO</button>
+  <aside class="panel" id="sorian-panel" [attr.inert]="panelHidden() ? '' : null">
 
     <!-- ENCABEZADO -->
 
@@ -208,7 +222,8 @@
                   [class.active]="activeNino().includes(region.id)"
                   [attr.aria-pressed]="activeNino().includes(region.id)"
                   (click)="toggleNino(region.id)">
-            <span [style.color]="region.color">●</span> {{ region.name }}
+            <span class="nino-line" [class.nino-dotted]="region.id === '12' || region.id === '34'"
+                  [style.border-top-color]="region.color" aria-hidden="true"></span> {{ region.name }}
           </button>
         }
       </div>
@@ -216,6 +231,14 @@
                 [disabled]="!ensoAvailable()"
                 (click)="openEnso()"
                 title="Pronóstico multimodelo de las regiones Niño">
+          <svg class="enso-launch-wave" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-width="1.2">
+              <path d="M-30 48 Q30 5 90 48 T210 48 T330 48"/>
+              <path d="M-30 58 Q30 15 90 58 T210 58 T330 58"/>
+              <path d="M-30 68 Q30 25 90 68 T210 68 T330 68"/>
+              <path d="M-30 78 Q30 35 90 78 T210 78 T330 78"/>
+            </g>
+          </svg>
           <svg class="enso-launch-icon" viewBox="0 0 24 24"
                fill="none" stroke="currentColor" stroke-width="1.8"
                aria-hidden="true">
@@ -233,84 +256,6 @@
           <span class="enso-launch-arrow" aria-hidden="true">&#8250;</span>
         </button>
     </section>
-
-    <!-- MESES DE PRONOSTICO -->
-
-    <section>
-
-      <h3>MES DE PRONÓSTICO</h3>
-
-      <div class="buttons cols-2 forecast-months">
-
-        @for (item of availableMonths(); track item) {
-
-          <button
-            [class.active]="month() === item"
-            (click)="changeMonth(item)">
-
-            <span class="month-name">
-
-              {{ forecastMonth(item) }}
-              {{ forecastYear(item) }}
-
-            </span>
-
-            <span class="month-lead">
-              L0{{ item }}
-            </span>
-
-          </button>
-
-        }
-
-      </div>
-
-      <button
-        class="play-button"
-        [class.active]="playing()"
-        (click)="togglePlay()">
-
-        {{ playing()
-          ? '■ Detener'
-          : '▶ Reproducir meses' }}
-
-      </button>
-
-    </section>
-
-
-    <!-- VISTA GEOGRAFICA -->
-
-    <section>
-
-      <h3>VISTA GEOGRÁFICA</h3>
-
-      <div class="buttons cols-2">
-
-        <button
-          [class.active]="mode() === '2D'"
-          (click)="setMode('2D')">
-          2D
-        </button>
-
-        <button
-          [class.active]="mode() === '3D'"
-          (click)="setMode('3D')">
-          3D
-        </button>
-
-        <button (click)="resetView()">
-          Global
-        </button>
-
-        <button (click)="focusPeru()">
-          Perú
-        </button>
-
-      </div>
-
-    </section>
-
 
     <!-- CAPAS -->
 
@@ -346,31 +291,6 @@
     ISOLÍNEAS
   </label>
 }
-
-    </section>
-
-    <!-- CAPAS GEOGRÁFICAS DEL PERÚ -->
-    <section>
-      <h3>CAPAS GEOGRÁFICAS</h3>
-      @for (layer of geographicLayers; track layer.id) {
-        <label class="check-row">
-          <input type="checkbox"
-                 [checked]="activeGeographic().includes(layer.id)"
-                 [disabled]="loadingGeographic().includes(layer.id)"
-                 (change)="toggleGeographic(layer.id)">
-          <span [style.color]="layer.color">●</span>
-          {{ layer.name }}
-          @if (loadingGeographic().includes(layer.id)) { … }
-        </label>
-      }
-      @if (geographicError()) {
-        <div class="small-note" role="alert">{{ geographicError() }}</div>
-      }
-    </section>
-
-    <!-- CONFIGURACION DEL VIENTO -->
-
-    <section>
 
       <details>
 
@@ -558,118 +478,39 @@
         </div>
 
       </details>
-
     </section>
 
-
-    <!-- CONFIGURACION DE COLORES -->
-
-    @if (selectedDataset()) {
-
-      <section>
-
-        <details>
-
-          <summary>
-            Escala de colores
-          </summary>
-
-          <div class="advanced">
-
-            <div class="range-label">
-
-              <span>Valor mínimo</span>
-
-            </div>
-
-            <input
-              #minInput
-              type="number"
-              [value]="minimum()">
-
-
-            <div class="range-label">
-
-              <span>Valor máximo</span>
-
-            </div>
-
-            <input
-              #maxInput
-              type="number"
-              [value]="maximum()">
-
-
-            <button
-              class="full-button"
-              (click)="changeRange(
-                minInput.value,
-                maxInput.value
-              )">
-
-              Aplicar escala
-
-            </button>
-
-            <button
-              class="full-button"
-              (click)="resetPalette()">
-
-              Restablecer escala
-
-            </button>
-
-
-            <div class="range-label">
-
-              <span>Opacidad del campo</span>
-
-              <b>{{ opacity() * 100 | number:'1.0-0' }}%</b>
-
-            </div>
-
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              [value]="opacity()"
-              (input)="changeOpacity(
-                $any($event.target).value
-              )">
-
-          </div>
-
-        </details>
-
-      </section>
-
-    }
-
-
-    <!-- LECTURA DEL CURSOR -->
-
+    <!-- CAPAS GEOGRÁFICAS DEL PERÚ -->
     <section>
-
-      <h3>LECTURA EN EL MAPA</h3>
-
-      <div class="reading">
-
-        {{ cursorText()
-          || 'Desplace el cursor sobre el mapa' }}
-
-      </div>
-
+      <h3>CAPAS GEOGRÁFICAS</h3>
+      @for (layer of geographicLayers; track layer.id) {
+        <label class="check-row">
+          <input type="checkbox"
+                 [checked]="activeGeographic().includes(layer.id)"
+                 [disabled]="loadingGeographic().includes(layer.id)"
+                 (change)="toggleGeographic(layer.id)">
+          <span [style.color]="layer.color">●</span>
+          {{ layer.name }}
+          @if (loadingGeographic().includes(layer.id)) { … }
+        </label>
+      }
+      @if (geographicError()) {
+        <div class="small-note" role="alert">{{ geographicError() }}</div>
+      }
     </section>
 
-
-    <!-- ESTADO -->
-
-    <div class="status">
-
-      {{ status() }}
-
-    </div>
+    <section class="institutional-info">
+      <h3>FUENTE DE INFORMACIÓN</h3>
+      <p class="source-name">Copernicus Climate Change Service (C3S)</p>
+      <p>Climate Data Store (CDS)</p>
+      <a href="https://cds.climate.copernicus.eu/datasets" target="_blank" rel="noopener noreferrer">Acceder a los datos originales ↗</a>
+      <p class="update-note"><strong>Actualización mensual:</strong><br>Día 11 de cada mes</p>
+      <h3>PROCESAMIENTO DE INFORMACIÓN</h3>
+      <p class="source-name">SUBDIRECCIÓN DE CAMBIO CLIMÁTICO Y MODELAMIENTO ATMOSFÉRICO</p>
+      <p class="source-name">SCM – DSCA – SENAMHI PERÚ</p>
+      <h3>CONTACTO</h3>
+      <a href="mailto:jllamocca@senamhi.gob.pe">jllamocca@senamhi.gob.pe</a>
+    </section>
 
   </aside>
 
@@ -680,17 +521,17 @@
 
     <div class="field-name">
 
-      {{ displayName(selectedDataset()?.name || fieldName()) }}
+      {{ loading() ? 'Actualizando campo meteorológico' : fieldName() }}
 
     </div>
 
-    <div class="forecast-date">
+    <div class="forecast-date" [style.visibility]="loading() ? 'hidden' : 'visible'">
 
       {{ forecastLabel(month()) }}
 
     </div>
 
-    <div class="field-subtitle">
+    <div class="field-subtitle" [style.visibility]="loading() ? 'hidden' : 'visible'">
 
       {{ model().toUpperCase() }}
 
@@ -700,7 +541,7 @@
         ? 'Anomalías'
         : 'Pronóstico' }}
 
-      · L0{{ month() }}
+
 
       @if (level() !== null) {
 
@@ -735,6 +576,29 @@
       ⌂
     </button>
 
+    <div class="navigation-divider" aria-hidden="true"></div>
+    <button type="button" class="projection-button"
+      title="Mapa 2D" aria-label="Mapa 2D"
+      [class.active]="mode() === '2D'" [attr.aria-pressed]="mode() === '2D'"
+      (click)="setMode('2D')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="2.5" y="5" width="19" height="14" rx="1.5"/>
+        <path d="M9 5v14M15 5v14M2.5 12h19"/>
+      </svg>
+      <span>2D</span>
+    </button>
+    <button type="button" class="projection-button"
+      title="Globo 3D" aria-label="Globo 3D"
+      [class.active]="mode() === '3D'" [attr.aria-pressed]="mode() === '3D'"
+      (click)="setMode('3D')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/>
+        <ellipse cx="12" cy="12" rx="4.5" ry="9.5"/>
+        <path d="M2.5 12h19M5 6.5h14M5 17.5h14"/>
+      </svg>
+      <span>3D</span>
+    </button>
+
   </div>
 
 
@@ -744,40 +608,27 @@
 
     <div class="loading">
 
-      Cargando datos meteorológicos...
+      Actualizando datos meteorológicos... (vista anterior)
 
     </div>
 
   }
 
 
-  <!-- LEYENDA -->
-
-  @if (selectedDataset()) {
-
-    <div class="legend">
-
-      <div class="legend-title">
-
-        {{ fieldName() }} ({{ units() }})
-
-      </div>
-
-      <div
-        class="colorbar"
-        [style.background]="legendGradient()">
-      </div>
-
-      <div class="legend-ticks">
-
-        @for (tick of legendTicks(); track $index) {
-
-          <span>{{ tick }}</span>
-
-        }
-
-      </div>
-
+  <div class="bottom-dock">
+    @if (selectedDataset() && !loading()) {
+      <div class="legend compact-legend">
+        <button class="legend-unit" type="button" (click)="rangeOpen.set(!rangeOpen())" [attr.aria-expanded]="rangeOpen()" title="Ajustar rango de colores">{{ units() }} <span>↔</span></button>
+        <div class="legend-scale">
+          <div class="colorbar interactive-colorbar" [style.background]="legendGradient()">
+            <span class="color-marker" [style.left.%]="markerPercent()"><span class="marker-value">{{ markerReading() | number:'1.1-1' }} {{ units() }}</span></span>
+            <input type="range" class="color-probe" aria-label="Consultar escala de colores" [min]="minimum()" [max]="maximum()" [step]="(maximum()-minimum())/1000" [value]="markerReading()" (input)="setMarker($any($event.target).value)">
+          </div>
+          <div class="legend-ticks">@for (tick of legendTicks(); track $index) { <span>{{ tick }}</span> }</div>
+        </div>
+        @if (rangeOpen()) {
+          <div class="palette-popover">
+            <div class="legend-title">{{ fieldName() }} ({{ units() }})</div>
       <div class="dual-range" [class.range-disabled]="loading()">
         <div class="range-track"></div>
         <div class="range-selected" [style.left.%]="sliderLeft()" [style.right.%]="sliderRight()"></div>
@@ -796,22 +647,50 @@
         <span>{{ sliderMax() }}</span>
       </div>
 
+            <div class="range-label">
+
+              <span>Opacidad del campo</span>
+
+              <b>{{ opacity() * 100 | number:'1.0-0' }}%</b>
+
+            </div>
+
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              [value]="opacity()"
+              (input)="changeOpacity(
+                $any($event.target).value
+              )">
+
+
       <div class="statistics">
 
         {{ fieldStats() }}
 
       </div>
 
+          </div>
+        }
+      </div>
+    }
+    <div class="forecast-dock" aria-label="Meses de pronóstico">
+      <button type="button" class="dock-play" (click)="togglePlay()" [attr.aria-label]="playing() ? 'Pausar' : 'Reproducir meses'" [title]="playing() ? 'Pausar' : 'Reproducir meses'">{{ playing() ? 'Ⅱ' : '▶' }}</button>
+      @for (item of availableMonths(); track item) {
+        <button type="button" class="dock-month" [class.active]="month() === item" [attr.aria-pressed]="month() === item" (click)="changeMonth(item)">
+          <strong>{{ forecastMonth(item) }}</strong><span>{{ forecastYear(item) }}</span>
+        </button>
+      }
     </div>
-
-  }
-
+  </div>
 
   <!-- CREDITOS -->
 
   <div class="credits">
 
-    SORIAN 2.0 · SENAMHI | Fuente: C3S
+    SORIAN 2.0 · SCM – DSCA – SENAMHI PERÚ | Fuente: C3S
 
   </div>
 

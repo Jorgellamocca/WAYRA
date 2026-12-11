@@ -41,6 +41,7 @@ interface Particle extends GeoPoint {
   age: number;
   life: number;
   history: GeoPoint[];
+  historyElapsed: number;
 }
 
 export interface WindProjection {
@@ -82,7 +83,7 @@ export class WindEngine {
 
   private projection?: WindProjection;
 
-  private elapsed = 0;
+
 
   private geometry = new THREE.BufferGeometry();
 
@@ -259,6 +260,7 @@ export class WindEngine {
   ): void {
 
     this.projection = projection;
+    this.updateDensity();
 
   }
 
@@ -742,7 +744,8 @@ export class WindEngine {
 
       life,
 
-      history: [{ ...point }]
+      history: [{ ...point }],
+      historyElapsed: 0
 
     };
 
@@ -977,25 +980,8 @@ export class WindEngine {
 
     ) return;
 
-    this.elapsed += dt;
-
-    if (
-
-      this.elapsed < 1 / this.TARGET_FPS
-
-    ) return;
-
-    const delta = Math.min(
-
-      this.elapsed,
-
-      0.08
-
-    );
-
-    this.elapsed = 0;
-
-    this.updateDensity();
+    const delta = Math.min(Math.max(dt, 0), 0.08);
+    if (delta === 0 || this.config.speed === 0) return;
 
     const seconds =
 
@@ -1077,24 +1063,16 @@ export class WindEngine {
 
       particle.lat = next.lat;
 
-      particle.history.push(next);
-
-      while (
-
-        particle.history.length >
-
-        this.config.tail
-
-      ) {
-
-        particle.history.shift();
-
+      // The head moves every frame; historical samples retain the original cadence.
+      particle.historyElapsed += delta;
+      if (particle.historyElapsed >= 1 / this.TARGET_FPS) {
+        particle.historyElapsed %= 1 / this.TARGET_FPS;
+        particle.history.push(next);
       }
-
+      while (particle.history.length > this.config.tail - 1) {
+        particle.history.shift();
+      }
     }
-
-    this.draw();
-
   }
 
   // ====================================================
@@ -1103,13 +1081,16 @@ export class WindEngine {
 
   private screenHistory(
 
-    history: GeoPoint[]
+    particle: Particle
 
   ): ScreenPoint[] {
 
     const p = this.projection!;
 
-    const result: ScreenPoint[] = [];
+    const history = particle.history;
+    const head = p.project(particle.lon, particle.lat);
+    if (!head) return [];
+    const result: ScreenPoint[] = [head];
 
     let remaining =
 
@@ -1155,6 +1136,8 @@ export class WindEngine {
 
       const distance = Math.hypot(dx, dy);
 
+      if (distance < 0.001) continue;
+
       // Evitar líneas que crucen el mapa completo.
 
       if (
@@ -1197,7 +1180,7 @@ export class WindEngine {
 
   draw(): void {
 
-    if (!this.projection) return;
+    if (!this.config.enabled || !this.grid || !this.projection) return;
 
     const p = this.projection;
 
@@ -1235,7 +1218,7 @@ export class WindEngine {
 
       const points = this.screenHistory(
 
-        particle.history
+        particle
 
       );
 
@@ -1329,9 +1312,15 @@ export class WindEngine {
 
     }
 
-    this.positionAttribute.needsUpdate = true;
+    this.positionAttribute.clearUpdateRanges();
+    this.alphaAttribute.clearUpdateRanges();
+    if (vertex > 0) {
+      this.positionAttribute.addUpdateRange(0, vertex * 3);
+      this.alphaAttribute.addUpdateRange(0, vertex);
+    }
+    this.positionAttribute.needsUpdate = vertex > 0;
 
-    this.alphaAttribute.needsUpdate = true;
+    this.alphaAttribute.needsUpdate = vertex > 0;
 
     this.geometry.setDrawRange(
 

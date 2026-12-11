@@ -148,7 +148,7 @@ export class EnsoComponent
   showOutliers = signal(true);
 
   expanded = signal(false);
-  settingsOpen = signal(true);
+  settingsOpen = signal(!window.matchMedia("(max-width: 1023px)").matches);
 
   toggleSettings(): void {
     this.settingsOpen.update(value => !value);
@@ -588,7 +588,7 @@ export class EnsoComponent
 
     const width = Math.max(
       availableWidth,
-      1100
+      window.matchMedia("(max-width: 1023px)").matches && plume ? 760 : 1100
     );
 
     const height = this.regionView() === 'ALL'

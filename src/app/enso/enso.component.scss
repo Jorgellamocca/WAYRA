@@ -1750,3 +1750,23 @@
  .enso-error p {background:#fff0f0;color:#8e2634;border-color:#e5b5bc;}
 }
 @media(max-width:600px) {.enso-header {flex-wrap:wrap;}.enso-header-actions {margin-left:auto;}}
+
+/* FASE 9: ENSO táctil, conserva el ancho científico del gráfico. */
+@media(max-width:1023px) {
+ .enso-backdrop { padding:0; }
+ .enso-window { width:100%; height:100dvh; border:0; border-radius:0; overflow:hidden; }
+ .enso-header { flex-wrap:wrap; padding:8px 12px; gap:6px; }
+ .enso-brand { min-width:0; }
+ .enso-brand h1 { font-size:clamp(16px,4vw,22px); }
+ .enso-header-actions { margin-left:auto; }
+ .enso-header-actions button,.enso-settings-heading .enso-settings-toggle,.enso-settings-rail .enso-settings-toggle { min-width:44px; min-height:44px; }
+ .enso-content,.enso-content.settings-closed,.enso-content:not(.settings-closed) { grid-template-columns:minmax(0,1fr); align-content:start; gap:8px; padding:8px; overflow:auto; }
+ .enso-content[hidden] { display:none!important; }
+ .enso-settings-rail { justify-content:flex-start; }
+ .enso-legend { width:100%; max-height:none; }
+ .enso-legend .enso-toolbar button,.enso-legend-actions button,.enso-model-item { min-height:44px; }
+ .enso-chart-card,.enso-charts { min-width:0; max-width:100%; }
+ .enso-chart { overflow-x:auto; touch-action:pan-x pan-y; overscroll-behavior-x:contain; }
+ :host ::ng-deep .enso-chart svg { max-width:none; flex-shrink:0; }
+ .enso-footer { flex-wrap:wrap; font-size:9px; }
+}
